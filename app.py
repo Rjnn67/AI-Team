@@ -98,7 +98,7 @@ div[data-testid="stButton"] button:focus {
     justify-content: space-between;
     gap: 10px;
     padding: 11px 13px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     border-radius: 12px;
     background: rgba(30, 41, 59, 0.55);
     border: 1px solid rgba(148, 163, 184, 0.16);
@@ -175,54 +175,49 @@ def display_message(content: str):
             st.markdown(part)
 
 
-def render_sidebar_squad(sidebar_container):
-    with sidebar_container:
-        st.markdown("### Наша команда")
-        for agent in AGENTS:
-            is_active = st.session_state.active_agent == agent["key"]
-            active_cls = "is-active" if is_active else ""
-            st.markdown(
-                f"""
-                <div class="squad-card {active_cls}" style="--agent-color: {agent['color']};">
-                    <div class="squad-card-left">
-                        <span>{agent['icon']}</span>
-                        <div>
-                            <div class="squad-title">{agent['name']}</div>
-                            <div class="squad-role">{agent['role']}</div>
-                        </div>
+with st.sidebar:
+    st.markdown("### Наша команда")
+    for agent in AGENTS:
+        is_active = st.session_state.active_agent == agent["key"]
+        active_cls = "is-active" if is_active else ""
+        st.markdown(
+            f"""
+            <div class="squad-card {active_cls}" style="--agent-color: {agent['color']};">
+                <div class="squad-card-left">
+                    <span>{agent['icon']}</span>
+                    <div>
+                        <div class="squad-title">{agent['name']}</div>
+                        <div class="squad-role">{agent['role']}</div>
                     </div>
-                    <span class="squad-dot"></span>
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            if st.button(
-                f"Выбрать: {agent['name']}",
-                key=f"select_{agent['key']}",
-                use_container_width=True,
-            ):
-                st.session_state.active_agent = agent["key"]
-                st.rerun()
-
-        col1, col2 = st.columns(2)
-        if col1.button("Очистить", use_container_width=True):
-            st.session_state.messages = []
-            save_history([])
+                <span class="squad-dot"></span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button(
+            f"Выбрать: {agent['name']}",
+            key=f"select_{agent['key']}",
+            use_container_width=True,
+        ):
+            st.session_state.active_agent = agent["key"]
             st.rerun()
 
-        if col2.button("Релоад", use_container_width=True):
-            import agents
-            import crew
-            import manager
+    col1, col2 = st.columns(2)
+    if col1.button("Очистить", use_container_width=True):
+        st.session_state.messages = []
+        save_history([])
+        st.rerun()
 
-            importlib.reload(agents)
-            importlib.reload(crew)
-            importlib.reload(manager)
-            st.rerun()
+    if col2.button("Релоад", use_container_width=True):
+        import agents
+        import crew
+        import manager
 
-
-squad_slot = st.sidebar.empty()
-render_sidebar_squad(squad_slot)
+        importlib.reload(agents)
+        importlib.reload(crew)
+        importlib.reload(manager)
+        st.rerun()
 
 st.title("🤖 AI Team")
 st.caption("Единый центр управления интеллектуальной командой")
@@ -255,9 +250,6 @@ if prompt := st.chat_input("Напиши менеджеру..."):
                 answer = f"Ошибка: {type(error).__name__}: {error}"
                 department = "direct"
 
-        st.session_state.active_agent = DEPT_TO_KEY.get(department, "manager")
-        render_sidebar_squad(squad_slot)
-
         st.caption(DEPT_LABELS.get(department, department))
         display_message(answer)
 
@@ -271,6 +263,8 @@ if prompt := st.chat_input("Напиши менеджеру..."):
         department=department,
         status=status,
     )
+    st.session_state.active_agent = DEPT_TO_KEY.get(department, "manager")
+    st.rerun()
 
 counts = {}
 for msg in st.session_state.messages:
