@@ -18,6 +18,7 @@ AGENTS = [
         "role": "управление",
         "icon": "👔",
         "color": "#A855F7",
+        "placeholder": "Напиши менеджеру...",
     },
     {
         "key": "dev",
@@ -26,6 +27,7 @@ AGENTS = [
         "role": "разработка",
         "icon": "💻",
         "color": "#3B82F6",
+        "placeholder": "Поставь задачу программисту...",
     },
     {
         "key": "design",
@@ -34,6 +36,7 @@ AGENTS = [
         "role": "визуальные решения",
         "icon": "🎨",
         "color": "#10B981",
+        "placeholder": "Опиши задачу дизайнеру...",
     },
 ]
 
@@ -81,79 +84,103 @@ div[data-testid="stChatInput"] textarea:focus {
     box-shadow: none !important;
 }
 
-div[data-testid="stButton"] button:focus {
-    border-color: #22c55e !important;
-    color: #22c55e !important;
-    box-shadow: 0 0 0 1px #22c55e !important;
-}
-
 [data-testid="stSidebar"] {
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.94);
     border-right: 1px solid rgba(148, 163, 184, 0.16);
 }
 
-.squad-card {
+/* Цельная карточка-кнопка агента */
+[data-testid="stSidebar"] .st-key-agent_manager button,
+[data-testid="stSidebar"] .st-key-agent_dev button,
+[data-testid="stSidebar"] .st-key-agent_design button {
+    width: 100%;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+    background: rgba(30, 41, 59, 0.58) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    color: #F8FAFC !important;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease !important;
+    position: relative;
+}
+
+[data-testid="stSidebar"] .st-key-agent_manager button:hover,
+[data-testid="stSidebar"] .st-key-agent_dev button:hover,
+[data-testid="stSidebar"] .st-key-agent_design button:hover {
+    background: rgba(30, 41, 59, 0.88) !important;
+    border-color: rgba(148, 163, 184, 0.42) !important;
+}
+
+[data-testid="stSidebar"] .st-key-agent_manager button > div,
+[data-testid="stSidebar"] .st-key-agent_dev button > div,
+[data-testid="stSidebar"] .st-key-agent_design button > div {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 11px 13px;
-    margin-bottom: 6px;
-    border-radius: 12px;
-    background: rgba(30, 41, 59, 0.55);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.squad-card-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.squad-title {
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: #F8FAFC;
-    line-height: 1.2;
-}
-
-.squad-role {
-    font-size: 0.78rem;
-    color: #94A3B8;
-    line-height: 1.25;
-}
-
-.squad-dot {
+/* Точка-индикатор в правом краю кнопки */
+[data-testid="stSidebar"] .st-key-agent_manager button::after,
+[data-testid="stSidebar"] .st-key-agent_dev button::after,
+[data-testid="stSidebar"] .st-key-agent_design button::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 10px;
     height: 10px;
     border-radius: 999px;
-    flex-shrink: 0;
     background: #475569;
-    opacity: 0.55;
+    opacity: 0.65;
     transition: all 0.25s ease;
 }
 
-.squad-card.is-active {
-    background: rgba(30, 41, 59, 0.9);
-    border-color: var(--agent-color);
+/* Активные состояния по цветам ролей */
+[data-testid="stSidebar"] .st-key-agent_manager.is-active button {
+    background: rgba(88, 28, 135, 0.26) !important;
+    border-color: #A855F7 !important;
 }
-
-.squad-card.is-active .squad-dot {
-    background: var(--agent-color);
+[data-testid="stSidebar"] .st-key-agent_manager.is-active button::after {
+    background: #A855F7;
     opacity: 1;
-    box-shadow: 0 0 8px var(--agent-color), 0 0 18px var(--agent-color);
-    animation: gentle-pulse 2.4s ease-in-out infinite;
+    box-shadow: 0 0 8px #A855F7, 0 0 18px #A855F7;
+    animation: squad-pulse 2.2s ease-in-out infinite;
 }
 
-@keyframes gentle-pulse {
-    0%, 100% { transform: scale(1); opacity: 0.95; }
-    50% { transform: scale(1.22); opacity: 0.65; }
+[data-testid="stSidebar"] .st-key-agent_dev.is-active button {
+    background: rgba(30, 64, 175, 0.28) !important;
+    border-color: #3B82F6 !important;
+}
+[data-testid="stSidebar"] .st-key-agent_dev.is-active button::after {
+    background: #3B82F6;
+    opacity: 1;
+    box-shadow: 0 0 8px #3B82F6, 0 0 18px #3B82F6;
+    animation: squad-pulse 2.2s ease-in-out infinite;
+}
+
+[data-testid="stSidebar"] .st-key-agent_design.is-active button {
+    background: rgba(6, 95, 70, 0.28) !important;
+    border-color: #10B981 !important;
+}
+[data-testid="stSidebar"] .st-key-agent_design.is-active button::after {
+    background: #10B981;
+    opacity: 1;
+    box-shadow: 0 0 8px #10B981, 0 0 18px #10B981;
+    animation: squad-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes squad-pulse {
+    0%, 100% { transform: translateY(-50%) scale(1); opacity: 1; }
+    50% { transform: translateY(-50%) scale(1.28); opacity: 0.65; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .squad-card.is-active .squad-dot { animation: none; }
+    [data-testid="stSidebar"] [class*="st-key-agent_"].is-active button::after {
+        animation: none;
+    }
 }
 </style>
 """,
@@ -177,31 +204,38 @@ def display_message(content: str):
 
 with st.sidebar:
     st.markdown("### Наша команда")
+
+    active_key = st.session_state.active_agent
+    # Подсветка активного блока через класс на обёртке кнопки (в старых/новых версиях Streamlit fallback на :focus)
+    st.markdown(
+        f"""
+        <script>
+        (function() {{
+            const keys = ["agent_manager", "agent_dev", "agent_design"];
+            const active = "agent_{active_key}";
+            const root = window.parent.document;
+            keys.forEach(k => {{
+                root.querySelectorAll(".st-key-" + k).forEach(el => {{
+                    el.classList.toggle("is-active", k === active);
+                }});
+            }});
+        }})();
+        </script>
+        """,
+        unsafe_allow_html=True,
+    )
+
     for agent in AGENTS:
-        is_active = st.session_state.active_agent == agent["key"]
-        active_cls = "is-active" if is_active else ""
-        st.markdown(
-            f"""
-            <div class="squad-card {active_cls}" style="--agent-color: {agent['color']};">
-                <div class="squad-card-left">
-                    <span>{agent['icon']}</span>
-                    <div>
-                        <div class="squad-title">{agent['name']}</div>
-                        <div class="squad-role">{agent['role']}</div>
-                    </div>
-                </div>
-                <span class="squad-dot"></span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        label = f"{agent['icon']}  {agent['name']}  ·  {agent['role']}"
         if st.button(
-            f"Выбрать: {agent['name']}",
-            key=f"select_{agent['key']}",
+            label,
+            key=f"agent_{agent['key']}",
             use_container_width=True,
         ):
             st.session_state.active_agent = agent["key"]
             st.rerun()
+
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
     if col1.button("Очистить", use_container_width=True):
@@ -219,6 +253,8 @@ with st.sidebar:
         importlib.reload(manager)
         st.rerun()
 
+current_agent = next(a for a in AGENTS if a["key"] == st.session_state.active_agent)
+
 st.title("🤖 AI Team")
 st.caption("Единый центр управления интеллектуальной командой")
 
@@ -229,7 +265,7 @@ for message in st.session_state.messages:
         display_message(message["content"])
 
 
-if prompt := st.chat_input("Напиши менеджеру..."):
+if prompt := st.chat_input(current_agent["placeholder"]):
     st.session_state.messages = append_message(
         st.session_state.messages,
         role="user",
@@ -241,7 +277,7 @@ if prompt := st.chat_input("Напиши менеджеру..."):
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
-        with st.spinner("Менеджер думает..."):
+        with st.spinner(f"{current_agent['name']} думает..."):
             try:
                 import manager
 
