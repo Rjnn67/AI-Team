@@ -144,3 +144,144 @@ if counts:
     for dept, label in DEPT_LABELS.items():
         if counts.get(dept):
             st.sidebar.caption(f"{label}: {counts[dept]}")
+import streamlit as st
+
+st.set_page_config(page_title="Команда ИИ", page_icon="🤖", layout="wide")
+
+if "active_agent" not in st.session_state:
+    st.session_state.active_agent = "manager"
+
+AGENTS = [
+    {
+        "key": "manager",
+        "name": "Менеджер",
+        "role": "управление",
+        "icon": "👔",
+        "color": "#A855F7",  # фиолетовый
+        "placeholder": "Напиши менеджеру...",
+    },
+    {
+        "key": "dev",
+        "name": "Программист",
+        "role": "разработка",
+        "icon": "💻",
+        "color": "#3B82F6",  # синий
+        "placeholder": "Поставь задачу программисту...",
+    },
+    {
+        "key": "design",
+        "name": "Дизайнер",
+        "role": "визуальные решения",
+        "icon": "🎨",
+        "color": "#10B981",  # изумрудный
+        "placeholder": "Опиши задачу дизайнеру...",
+    },
+]
+
+st.markdown("""
+<style>
+.stApp {
+    background: radial-gradient(circle at 20% 0%, #162038 0%, #0F172A 55%, #0B1120 100%);
+    color: #E2E8F0;
+}
+
+[data-testid="stSidebar"] {
+    background: rgba(15, 23, 42, 0.92);
+    border-right: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.squad-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.squad-card-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.squad-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #F8FAFC;
+    line-height: 1.2;
+}
+
+.squad-role {
+    font-size: 0.78rem;
+    color: #94A3B8;
+    line-height: 1.25;
+}
+
+.squad-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: #475569;
+    opacity: 0.55;
+    transition: all 0.25s ease;
+}
+
+.squad-card.is-active {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: var(--agent-color);
+}
+
+.squad-card.is-active .squad-dot {
+    background: var(--agent-color);
+    opacity: 1;
+    box-shadow: 0 0 8px var(--agent-color), 0 0 18px var(--agent-color);
+    animation: gentle-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gentle-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.95; }
+    50% { transform: scale(1.22); opacity: 0.65; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .squad-card.is-active .squad-dot { animation: none; }
+}
+</style>
+""", unsafe_allow_html=True)
+
+with st.sidebar:
+    st.markdown("### Наша команда")
+    for agent in AGENTS:
+        is_active = st.session_state.active_agent == agent["key"]
+        active_cls = "is-active" if is_active else ""
+        st.markdown(
+            f"""
+            <div class="squad-card {active_cls}" style="--agent-color: {agent['color']};">
+                <div class="squad-card-left">
+                    <span>{agent['icon']}</span>
+                    <div>
+                        <div class="squad-title">{agent['name']}</div>
+                        <div class="squad-role">{agent['role']}</div>
+                    </div>
+                </div>
+                <span class="squad-dot"></span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button(f"Выбрать: {agent['name']}", key=f"select_{agent['key']}", use_container_width=True):
+            st.session_state.active_agent = agent["key"]
+            st.rerun()
+
+    col1, col2 = st.columns(2)
+    with col1:
+        clear_clicked = st.button("Очистить", use_container_width=True)
+    with col2:
+        reload_clicked = st.button("Релоад", use_container_width=True)
