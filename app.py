@@ -11,13 +11,39 @@ st.set_page_config(
 )
 
 AGENTS = [
-    {"key": "manager", "dept": "direct", "label": "👔 Менеджер — управление", "placeholder": "Напиши менеджеру..."},
-    {"key": "dev", "dept": "programmer", "label": "💻 Программист — разработка", "placeholder": "Поставь задачу программисту..."},
-    {"key": "design", "dept": "designer", "label": "🎨 Дизайнер — визуальные решения", "placeholder": "Опиши задачу дизайнеру..."},
+    {
+        "key": "manager",
+        "dept": "direct",
+        "name": "Менеджер",
+        "role": "управление",
+        "icon": "👔",
+        "color": "#A855F7",
+        "placeholder": "Напиши менеджеру...",
+    },
+    {
+        "key": "dev",
+        "dept": "programmer",
+        "name": "Программист",
+        "role": "разработка",
+        "icon": "💻",
+        "color": "#3B82F6",
+        "placeholder": "Поставь задачу программисту...",
+    },
+    {
+        "key": "design",
+        "dept": "designer",
+        "name": "Дизайнер",
+        "role": "визуальные решения",
+        "icon": "🎨",
+        "color": "#10B981",
+        "placeholder": "Опиши задачу дизайнеру...",
+    },
 ]
 
 KEY_TO_AGENT = {a["key"]: a for a in AGENTS}
-LABEL_TO_KEY = {a["label"]: a["key"] for a in AGENTS}
+LABEL_TO_KEY = {a["label"]: a["key"] for a in [
+    {"key": a["key"], "label": f"{a['icon']} {a['name']} — {a['role']}"} for a in AGENTS
+]}
 DEPT_TO_KEY = {"direct": "manager", "programmer": "dev", "designer": "design", "both": "manager"}
 DEPT_LABELS = {
     "direct": "👔 Менеджер",
@@ -35,14 +61,29 @@ if "active_agent" not in st.session_state:
 st.markdown(
     """
 <style>
-.stApp { max-width: 1100px; margin: auto; }
-div[data-testid="stChatMessage"] { max-width: 100%; }
+.stApp {
+    max-width: 1100px;
+    margin: auto;
+    background: radial-gradient(circle at 20% 0%, #162038 0%, #0F172A 55%, #0B1120 100%);
+    color: #E2E8F0;
+}
+
+div[data-testid="stChatMessage"] {
+    max-width: 100%;
+}
+
+[data-testid="stSidebar"] {
+    background: rgba(15, 23, 42, 0.94);
+    border-right: 1px solid rgba(148, 163, 184, 0.16);
+}
+
 [data-testid="stSidebar"] div[role="radiogroup"] > label {
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid rgba(148, 163, 184, 0.25);
     margin-bottom: 6px;
 }
+
 [data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
     border-color: #22c55e;
     box-shadow: 0 0 0 1px #22c55e;
@@ -66,8 +107,9 @@ def display_message(content: str):
 
 with st.sidebar:
     st.markdown("### Наша команда")
-    labels = [a["label"] for a in AGENTS]
-    current_label = KEY_TO_AGENT[st.session_state.active_agent]["label"]
+    labels = [f"{a['icon']} {a['name']} — {a['role']}" for a in AGENTS]
+    current_agent = KEY_TO_AGENT[st.session_state.active_agent]
+    current_label = f"{current_agent['icon']} {current_agent['name']} — {current_agent['role']}"
     picked_label = st.radio(
         "Активный агент",
         labels,
@@ -91,7 +133,7 @@ with st.sidebar:
 current_agent = KEY_TO_AGENT[st.session_state.active_agent]
 
 st.title("🤖 AI Team")
-st.caption(f"Активен: {current_agent['label']}")
+st.caption(f"Активен: {current_agent['icon']} {current_agent['name']} — {current_agent['role']}")
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
