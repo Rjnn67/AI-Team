@@ -11,39 +11,12 @@ st.set_page_config(
 )
 
 AGENTS = [
-    {
-        "key": "manager",
-        "dept": "direct",
-        "name": "Менеджер",
-        "role": "управление",
-        "icon": "👔",
-        "color": "#A855F7",
-        "placeholder": "Напиши менеджеру...",
-    },
-    {
-        "key": "dev",
-        "dept": "programmer",
-        "name": "Программист",
-        "role": "разработка",
-        "icon": "💻",
-        "color": "#3B82F6",
-        "placeholder": "Поставь задачу программисту...",
-    },
-    {
-        "key": "design",
-        "dept": "designer",
-        "name": "Дизайнер",
-        "role": "визуальные решения",
-        "icon": "🎨",
-        "color": "#10B981",
-        "placeholder": "Опиши задачу дизайнеру...",
-    },
+    {"key": "manager", "dept": "direct", "name": "Менеджер", "role": "управление", "icon": "👔", "color": "#A855F7", "placeholder": "Напиши менеджеру..."},
+    {"key": "dev", "dept": "programmer", "name": "Программист", "role": "разработка", "icon": "💻", "color": "#3B82F6", "placeholder": "Поставь задачу программисту..."},
+    {"key": "design", "dept": "designer", "name": "Дизайнер", "role": "визуальные решения", "icon": "🎨", "color": "#10B981", "placeholder": "Опиши задачу дизайнеру..."},
 ]
 
 KEY_TO_AGENT = {a["key"]: a for a in AGENTS}
-LABEL_TO_KEY = {a["label"]: a["key"] for a in [
-    {"key": a["key"], "label": f"{a['icon']} {a['name']} — {a['role']}"} for a in AGENTS
-]}
 DEPT_TO_KEY = {"direct": "manager", "programmer": "dev", "designer": "design", "both": "manager"}
 DEPT_LABELS = {
     "direct": "👔 Менеджер",
@@ -55,8 +28,8 @@ DEPT_LABELS = {
 if "messages" not in st.session_state:
     st.session_state.messages = load_history()
 
-if "active_agent" not in st.session_state:
-    st.session_state.active_agent = "manager"
+if "agent_radio" not in st.session_state:
+    st.session_state.agent_radio = "manager"
 
 st.markdown(
     """
@@ -107,16 +80,13 @@ def display_message(content: str):
 
 with st.sidebar:
     st.markdown("### Наша команда")
-    labels = [f"{a['icon']} {a['name']} — {a['role']}" for a in AGENTS]
-    current_agent = KEY_TO_AGENT[st.session_state.active_agent]
-    current_label = f"{current_agent['icon']} {current_agent['name']} — {current_agent['role']}"
-    picked_label = st.radio(
+    picked_key = st.radio(
         "Активный агент",
-        labels,
-        index=labels.index(current_label),
+        options=[a["key"] for a in AGENTS],
+        format_func=lambda k: f"{KEY_TO_AGENT[k]['icon']} {KEY_TO_AGENT[k]['name']} — {KEY_TO_AGENT[k]['role']}",
+        key="agent_radio",
         label_visibility="collapsed",
     )
-    st.session_state.active_agent = LABEL_TO_KEY[picked_label]
 
     col1, col2 = st.columns(2)
     if col1.button("Очистить", use_container_width=True):
@@ -130,7 +100,7 @@ with st.sidebar:
         importlib.reload(manager)
         st.rerun()
 
-current_agent = KEY_TO_AGENT[st.session_state.active_agent]
+current_agent = KEY_TO_AGENT[picked_key]
 
 st.title("🤖 AI Team")
 st.caption(f"Активен: {current_agent['icon']} {current_agent['name']} — {current_agent['role']}")
@@ -162,7 +132,6 @@ if prompt := st.chat_input(current_agent["placeholder"]):
     st.session_state.messages = append_message(
         st.session_state.messages, role="assistant", content=answer, department=department, status=status
     )
-    st.session_state.active_agent = DEPT_TO_KEY.get(department, "manager")
     st.rerun()
 
 counts = {}
