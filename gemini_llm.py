@@ -28,13 +28,12 @@ def create_gemini_llm():
             "GEMINI_API_KEY отсутствует в Streamlit Secrets."
         )
 
-    model = os.getenv(
-        "GEMINI_MODEL",
-        "gemini/gemini-3.5-flash-lite"
-    )
+    model = str(
+    get_gemini_secret("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+)
 
-    if not model.startswith("gemini/"):
-        model = f"gemini/{model}"
+if not model.startswith("gemini/"):
+    model = f"gemini/{model}"
 
     return LLM(
         model=model,
