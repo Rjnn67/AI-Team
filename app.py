@@ -33,24 +33,138 @@ if "agent_radio" not in st.session_state:
 if "active_agents" not in st.session_state:
     st.session_state.active_agents = []
 
+
 st.markdown("""
 <style>
 
+/* ОСНОВНОЙ ИНТЕРФЕЙС */
+
 .stApp {
     background: #0B1020 !important;
-    color: #E5E7EB;
+    color: #E2E8F0 !important;
+}
+
+html, body, [class*="css"] {
+    color: #E2E8F0;
 }
 
 header[data-testid="stHeader"] {
-    background: #0B1020;
+    background: #0B1020 !important;
 }
+
+.block-container {
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 7rem;
+}
+
+/* БОКОВАЯ ПАНЕЛЬ */
 
 [data-testid="stSidebar"] {
     background: #10172A !important;
-    border-right: 1px solid #25304A;
+    border-right: 1px solid #293650;
 }
 
-[data-testid="stBottom"] {
+[data-testid="stSidebar"] > div {
+    background: #10172A !important;
+}
+
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #F8FAFC !important;
+}
+
+/* КАРТОЧКИ АГЕНТОВ */
+
+.agent-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    margin: 9px 0;
+    background: #151F35;
+    border: 1px solid #293650;
+    border-radius: 13px;
+    transition: border-color 0.2s ease;
+}
+
+.agent-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.agent-dot.active {
+    box-shadow: 0 0 12px currentColor;
+}
+
+.agent-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F1F5F9;
+}
+
+.agent-role {
+    font-size: 12px;
+    color: #94A3B8;
+    margin-top: 3px;
+}
+
+/* ПРИВЕТСТВЕННАЯ ОБЛАСТЬ */
+
+.welcome {
+    text-align: center;
+    padding: 75px 20px 65px;
+}
+
+.welcome h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    font-size: 16px;
+    color: #94A3B8;
+}
+
+/* СООБЩЕНИЯ */
+
+[data-testid="stChatMessage"] {
+    background: #151F35 !important;
+    border: 1px solid #293650 !important;
+    border-radius: 14px !important;
+    padding: 18px !important;
+    margin-bottom: 14px;
+}
+
+[data-testid="stChatMessage"] p {
+    color: #E2E8F0 !important;
+}
+
+/* БЛОКИ КОДА */
+
+[data-testid="stCodeBlock"],
+[data-testid="stCodeBlock"] > div,
+[data-testid="stCodeBlock"] pre,
+.stCodeBlock,
+.stCodeBlock pre {
+    background: #0E1729 !important;
+    color: #E2E8F0 !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stCodeBlock"] {
+    border: 1px solid #293650 !important;
+    overflow: hidden;
+}
+
+/* НИЖНЯЯ ПАНЕЛЬ */
+
+[data-testid="stBottom"],
+[data-testid="stBottom"] > div {
     background: #0B1020 !important;
 }
 
@@ -58,43 +172,85 @@ header[data-testid="stHeader"] {
     background: #151F35 !important;
     border: 1px solid #35425D !important;
     border-radius: 14px !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stChatInput"] > div {
+    background: #151F35 !important;
+    border-radius: 14px !important;
 }
 
 [data-testid="stChatInput"] textarea {
     background: transparent !important;
     color: #F1F5F9 !important;
-    caret-color: #A855F7;
+    caret-color: #A855F7 !important;
 }
 
 [data-testid="stChatInput"] textarea::placeholder {
     color: #94A3B8 !important;
 }
 
-[data-testid="stChatMessage"] {
+[data-testid="stChatInput"] button {
+    background: #293650 !important;
+    color: #E2E8F0 !important;
+    border: none !important;
+    border-radius: 9px !important;
+}
+
+/* ВСЕ КНОПКИ */
+
+.stButton > button {
+    background: #1B2942 !important;
+    color: #E2E8F0 !important;
+    border: 1px solid #35425D !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover {
+    background: #263653 !important;
+    border-color: #64748B !important;
+    color: #FFFFFF !important;
+}
+
+.stButton > button:active {
+    background: #334766 !important;
+}
+
+/* ПЕРЕКЛЮЧАТЕЛЬ АГЕНТОВ */
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
     background: #151F35 !important;
     border: 1px solid #293650 !important;
-    border-radius: 14px;
-    padding: 18px;
-}
-
-[data-testid="stCodeBlock"] {
-    background: #111827 !important;
-    border: 1px solid #293650 !important;
-    border-radius: 12px;
-}
-
-[data-testid="stCodeBlock"] pre {
-    background: #111827 !important;
+    border-radius: 9px !important;
+    padding: 10px !important;
     color: #E2E8F0 !important;
 }
 
-.stMarkdown, p, label {
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    border-color: #64748B !important;
+}
+
+/* РАЗДЕЛИТЕЛИ И ПОДПИСИ */
+
+hr {
+    border-color: #293650 !important;
+}
+
+.stCaption {
+    color: #94A3B8 !important;
+}
+
+[data-testid="stMarkdownContainer"] {
     color: #E2E8F0;
 }
 
-.block-container {
-    max-width: 1250px;
-    padding-top: 2rem;
+/* УБИРАЕМ ЛИШНИЙ СВЕТЛЫЙ ФОН */
+
+[data-testid="stVerticalBlock"],
+[data-testid="stHorizontalBlock"] {
+    background-color: transparent;
 }
 
 </style>
@@ -105,13 +261,13 @@ def render_agents():
     for agent in AGENTS:
         active = agent["key"] in st.session_state.active_agents
         dot_class = "agent-dot active" if active else "agent-dot"
-        glow = agent["color"] if active else "#475569"
+        color = agent["color"] if active else "#475569"
 
         st.markdown(
             f"""
             <div class="agent-card">
                 <div class="{dot_class}"
-                     style="background:{glow}; color:{glow};"></div>
+                     style="background:{color}; color:{color};"></div>
                 <div>
                     <div class="agent-name">{agent['name']}</div>
                     <div class="agent-role">{agent['role']}</div>
@@ -124,15 +280,18 @@ def render_agents():
 
 def display_message(content: str):
     parts = re.split(r"(```[\w+-]*\n.*?```)", content, flags=re.S)
+
     for part in parts:
         if part.startswith("```") and part.endswith("```"):
             match = re.match(r"```([\w+-]*)\n(.*?)```", part, re.S)
+
             if match:
                 st.code(
                     match.group(2).rstrip("\n"),
                     language=match.group(1) or "text",
                     wrap_lines=False,
                 )
+
         elif part.strip():
             st.markdown(part)
 
@@ -146,6 +305,7 @@ with st.sidebar:
     render_agents()
 
     st.divider()
+
     st.markdown("### Выбрать агента")
 
     picked_key = st.radio(
@@ -186,11 +346,18 @@ st.markdown(
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         if message.get("role") == "assistant" and message.get("department"):
-            st.caption(DEPT_LABELS.get(message["department"], message["department"]))
+            st.caption(
+                DEPT_LABELS.get(
+                    message["department"],
+                    message["department"]
+                )
+            )
+
         display_message(message["content"])
 
 
 if prompt := st.chat_input(current_agent["placeholder"]):
+
     st.session_state.messages = append_message(
         st.session_state.messages,
         role="user",
@@ -205,9 +372,11 @@ if prompt := st.chat_input(current_agent["placeholder"]):
         with st.spinner("Менеджер обрабатывает задачу..."):
             try:
                 import manager
+
                 answer, department = manager.ask_manager_with_meta(
                     st.session_state.messages
                 )
+
             except Exception as error:
                 answer = f"Ошибка: {type(error).__name__}: {error}"
                 department = "direct"
@@ -216,6 +385,7 @@ if prompt := st.chat_input(current_agent["placeholder"]):
         display_message(answer)
 
     import manager
+
     status = "error" if manager.is_error_message(answer) else "ok"
 
     st.session_state.messages = append_message(
@@ -225,4 +395,5 @@ if prompt := st.chat_input(current_agent["placeholder"]):
         department=department,
         status=status,
     )
+
     st.rerun()
