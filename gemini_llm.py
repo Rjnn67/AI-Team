@@ -30,7 +30,7 @@ def create_gemini_llm():
 
     model = os.getenv(
         "GEMINI_MODEL",
-        "gemini/gemini-2.5-flash"
+        "gemini/gemini-3.5-flash-lite"
     )
 
     if not model.startswith("gemini/"):
