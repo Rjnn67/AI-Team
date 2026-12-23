@@ -566,6 +566,33 @@ hr {{
     color: #94A3B8 !important;
 }}
 
+/* УБИРАЕМ ПРЯМОУГОЛЬНУЮ РАМКУ ВОКРУГ ИКОНКИ В КНОПКЕ ОТПРАВКИ */
+
+[data-testid="stChatInputSubmitButton"],
+[data-testid="stChatInputSubmitButton"]:focus,
+[data-testid="stChatInputSubmitButton"]:focus-visible,
+[data-testid="stChatInputSubmitButton"]:active,
+[data-testid="stChatInput"] button,
+[data-testid="stChatInput"] button:focus,
+[data-testid="stChatInput"] button:focus-visible,
+[data-testid="stChatInput"] button:active {{
+    outline: none !important;
+    outline-offset: 0 !important;
+}}
+
+[data-testid="stChatInputSubmitButton"] *,
+[data-testid="stChatInput"] button * {{
+    outline: none !important;
+    outline-offset: 0 !important;
+    box-shadow: none !important;
+}}
+
+[data-testid="stChatInputSubmitButton"] svg,
+[data-testid="stChatInput"] button svg {{
+    border: none !important;
+    background: transparent !important;
+}}
+
 </style>
 """, unsafe_allow_html=True)
 
