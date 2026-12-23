@@ -82,22 +82,9 @@ for agent in AGENTS:
     agent_css += f"""
     [class*="st-key-select_{key}"] button {{
         background-color: #151F35 !important;
-
-        background-image:
-            linear-gradient({color}, {color}),
-            linear-gradient({color}, {color}),
-            {radio_background};
-
-        background-size:
-            2px 48%,
-            34% 2px,
-            18px 18px;
-
-        background-position:
-            left top,
-            left top,
-            43px center;
-
+        background-image: {radio_background};
+        background-size: 18px 18px;
+        background-position: 43px center;
         background-repeat: no-repeat;
 
         border: 1px solid #293650 !important;
@@ -105,7 +92,6 @@ for agent in AGENTS:
 
         min-height: 72px !important;
         width: 100% !important;
-
         padding: 12px 12px 12px 70px !important;
 
         color: #F1F5F9 !important;
@@ -115,9 +101,38 @@ for agent in AGENTS:
 
         white-space: normal !important;
         position: relative !important;
+        overflow: hidden !important;
 
         transition: all .2s ease !important;
         {selected_css}
+    }}
+
+    [class*="st-key-select_{key}"] button::before {{
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        width: 34%;
+        height: 48%;
+        border-top: 2px solid {color};
+        border-left: 2px solid {color};
+        border-top-left-radius: 12px;
+        pointer-events: none;
+        z-index: 2;
+    }}
+
+    [class*="st-key-select_{key}"] button::after {{
+        content: "";
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #64748B;
+        box-shadow: 0 0 5px #64748B66;
+        pointer-events: none;
     }}
 
     [class*="st-key-select_{key}"] button:hover {{
@@ -174,42 +189,46 @@ header[data-testid="stHeader"] {{
 
 /* ЛОГОТИП */
 
-.brand {{
+.brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
     margin: 0 0 30px;
-}}
+    padding: 5px 0;
+    overflow: visible;
+}
 
-.brand-icon {{
-    width: 34px;
-    height: 34px;
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #1B2942;
-    border: 1px solid #35425D;
-    border-radius: 10px;
-    color: #A855F7;
-}}
+    background: linear-gradient(145deg, #A855F7, #6D28D9);
+    border: 1px solid #C084FC;
+    border-radius: 13px;
+    box-shadow: 0 0 16px #A855F744;
+    overflow: hidden;
+}
 
-.brand-icon span {{
-    font-size: 23px;
-}}
+.brand-icon svg {
+    width: 37px;
+    height: 37px;
+    display: block;
+}
 
-.brand-title {{
+.brand-title {
     color: #F8FAFC;
     font-size: 19px;
     font-weight: 800;
     letter-spacing: 1px;
-}}
-
-.team-heading {{
-    color: #F8FAFC;
-    font-size: 18px;
-    font-weight: 700;
-    margin: 28px 0 16px;
-}}
+    white-space: nowrap;
+    line-height: 1.3;
+    margin: 0;
+}
 
 /* КАРТОЧКИ АГЕНТОВ */
 
@@ -288,17 +307,31 @@ header[data-testid="stHeader"] {{
 
 /* АВАТАРЫ */
 
-[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarUser"] {{
-    background: #F09AAE !important;
-    color: #25152B !important;
-    border-radius: 10px !important;
-}}
+/* АВАТАРЫ */
 
-[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarAssistant"] {{
-    background: #A855F7 !important;
-    color: white !important;
-    border-radius: 10px !important;
-}}
+[data-testid="stChatMessageAvatarUser"] {
+    background: linear-gradient(145deg, #EC4899, #9333EA) !important;
+    border: 1px solid #F9A8D4 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 0 12px #EC489944 !important;
+    overflow: hidden !important;
+}
+
+[data-testid="stChatMessageAvatarAssistant"] {
+    background: linear-gradient(145deg, #A855F7, #4F46E5) !important;
+    border: 1px solid #C084FC !important;
+    border-radius: 11px !important;
+    box-shadow: 0 0 12px #A855F744 !important;
+    overflow: hidden !important;
+}
+
+[data-testid="stChatMessageAvatarUser"] svg,
+[data-testid="stChatMessageAvatarAssistant"] svg {
+    width: 24px !important;
+    height: 24px !important;
+    fill: #FFFFFF !important;
+    color: #FFFFFF !important;
+}
 
 /* БЛОКИ КОДА — ЕДИНЫЙ ТЁМНЫЙ ФОН */
 
@@ -441,16 +474,44 @@ def display_message(content: str):
 with st.sidebar:
 
     st.markdown(
-        """
-        <div class="brand">
-            <div class="brand-icon">
-                <span class="material-symbols-rounded">smart_toy</span>
-            </div>
-            <span class="brand-title">AI TEAM</span>
+    """
+    <div class="brand">
+        <div class="brand-icon">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="robotFace" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="100%" stop-color="#DDD6FE"/>
+                    </linearGradient>
+                </defs>
+
+                <path d="M24 5V10" stroke="white" stroke-width="3"
+                      stroke-linecap="round"/>
+                <circle cx="24" cy="5" r="3" fill="#FDE68A"/>
+
+                <rect x="7" y="12" width="34" height="29"
+                      rx="10" fill="url(#robotFace)"/>
+
+                <rect x="12" y="19" width="24" height="14"
+                      rx="5" fill="#6D28D9"/>
+
+                <circle cx="18" cy="26" r="3" fill="#67E8F9"/>
+                <circle cx="30" cy="26" r="3" fill="#67E8F9"/>
+
+                <path d="M19 36H29" stroke="#6D28D9"
+                      stroke-width="3" stroke-linecap="round"/>
+
+                <path d="M7 22H3M41 22H45"
+                      stroke="white" stroke-width="3"
+                      stroke-linecap="round"/>
+            </svg>
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+
+        <span class="brand-title">AI TEAM</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
     st.markdown(
         '<div class="team-heading">Команда</div>',
