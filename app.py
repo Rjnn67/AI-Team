@@ -486,14 +486,52 @@ header[data-testid="stHeader"] {{
 
 /* КНОПКА ОТПРАВКИ */
 
-[data-testid="stChatInput"] button,
-[data-testid="stChatInputSubmitButton"] {{
+[data-testid="stBottom"] [data-testid="stChatInput"] button,
+[data-testid="stBottom"] [data-testid="stChatInputSubmitButton"] {
     background: #293650 !important;
+    background-color: #293650 !important;
     color: #CBD5E1 !important;
     border: 1px solid #35425D !important;
     border-radius: 9px !important;
     transition: all .2s ease !important;
-}}
+}
+
+[data-testid="stBottom"] [data-testid="stChatInput"] button svg,
+[data-testid="stBottom"] [data-testid="stChatInputSubmitButton"] svg {
+    color: inherit !important;
+    fill: currentColor !important;
+}
+
+/* ЗЕЛЁНОЕ СВЕЧЕНИЕ КОГДА КНОПКА АКТИВНА ИЛИ ЕСТЬ ТЕКСТ */
+
+[data-testid="stBottom"] [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button,
+[data-testid="stBottom"] [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) [data-testid="stChatInputSubmitButton"],
+[data-testid="stBottom"] [data-testid="stChatInput"] button:not([disabled]):not([aria-disabled="true"]),
+[data-testid="stBottom"] [data-testid="stChatInputSubmitButton"]:not([disabled]):not([aria-disabled="true"]),
+[data-testid="stBottom"] [data-testid="stChatInput"]:focus-within button:not([disabled]):not([aria-disabled="true"]),
+[data-testid="stBottom"] [data-testid="stChatInput"]:focus-within [data-testid="stChatInputSubmitButton"]:not([disabled]):not([aria-disabled="true"]) {
+    background: #059669 !important;
+    background-color: #059669 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #34D399 !important;
+    box-shadow:
+        0 0 5px #10B981,
+        0 0 12px #10B981,
+        0 0 22px #10B98188 !important;
+}
+
+[data-testid="stBottom"] [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button:hover,
+[data-testid="stBottom"] [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) [data-testid="stChatInputSubmitButton"]:hover,
+[data-testid="stBottom"] [data-testid="stChatInput"] button:not([disabled]):not([aria-disabled="true"]):hover,
+[data-testid="stBottom"] [data-testid="stChatInputSubmitButton"]:not([disabled]):not([aria-disabled="true"]):hover {
+    background: #047857 !important;
+    background-color: #047857 !important;
+    border-color: #6EE7B7 !important;
+    box-shadow:
+        0 0 7px #10B981,
+        0 0 16px #10B981,
+        0 0 28px #10B981AA !important;
+}
 
 /* ЗЕЛЁНОЕ СВЕЧЕНИЕ ПРИ ВВОДЕ */
 
