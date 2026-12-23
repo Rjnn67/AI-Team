@@ -5,11 +5,13 @@ import streamlit as st
 
 from storage import append_message, load_history, save_history
 
+
 st.set_page_config(
     page_title="AI Team",
     page_icon="🤖",
     layout="wide",
 )
+
 
 AGENTS = [
     {
@@ -43,6 +45,7 @@ DEPT_LABELS = {
     "designer": "Дизайнер",
     "both": "Команда",
 }
+
 
 if "messages" not in st.session_state:
     st.session_state.messages = load_history()
@@ -148,6 +151,8 @@ for agent in AGENTS:
     """
 
 
+# ОСНОВНЫЕ СТИЛИ
+
 st.markdown(f"""
 <style>
 
@@ -172,6 +177,7 @@ header[data-testid="stHeader"] {{
     padding-bottom: 7rem;
 }}
 
+
 /* SIDEBAR */
 
 [data-testid="stSidebar"] {{
@@ -187,9 +193,10 @@ header[data-testid="stHeader"] {{
     padding: 28px 18px !important;
 }}
 
+
 /* ЛОГОТИП */
 
-.brand {
+.brand {{
     display: flex;
     align-items: center;
     gap: 12px;
@@ -198,9 +205,9 @@ header[data-testid="stHeader"] {{
     margin: 0 0 30px;
     padding: 5px 0;
     overflow: visible;
-}
+}}
 
-.brand-icon {
+.brand-icon {{
     width: 46px;
     height: 46px;
     min-width: 46px;
@@ -212,15 +219,15 @@ header[data-testid="stHeader"] {{
     border-radius: 13px;
     box-shadow: 0 0 16px #A855F744;
     overflow: hidden;
-}
+}}
 
-.brand-icon svg {
+.brand-icon svg {{
     width: 37px;
     height: 37px;
     display: block;
-}
+}}
 
-.brand-title {
+.brand-title {{
     color: #F8FAFC;
     font-size: 19px;
     font-weight: 800;
@@ -228,24 +235,20 @@ header[data-testid="stHeader"] {{
     white-space: nowrap;
     line-height: 1.3;
     margin: 0;
-}
+}}
+
+.team-heading {{
+    color: #F8FAFC;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 28px 0 16px;
+}}
+
 
 /* КАРТОЧКИ АГЕНТОВ */
 
 {agent_css}
 
-/* СЕРАЯ ТОЧКА АКТИВНОСТИ */
-
-.agent-activity {{
-    width: 9px;
-    height: 9px;
-    display: inline-block;
-    border-radius: 50%;
-    background: #64748B;
-    box-shadow: 0 0 5px #64748B66;
-    margin-right: 7px;
-    vertical-align: middle;
-}}
 
 /* КНОПКИ SIDEBAR */
 
@@ -256,6 +259,7 @@ header[data-testid="stHeader"] {{
     transition: all .2s ease !important;
 }}
 
+
 /* ОЧИСТИТЬ */
 
 [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child button {{
@@ -264,6 +268,7 @@ header[data-testid="stHeader"] {{
     border: 1px solid #DC3545 !important;
 }}
 
+
 /* ПЕРЕЗАГРУЗКА */
 
 [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:last-child button {{
@@ -271,6 +276,7 @@ header[data-testid="stHeader"] {{
     color: white !important;
     border: 1px solid #3B82F6 !important;
 }}
+
 
 /* ПРИВЕТСТВИЕ */
 
@@ -291,6 +297,7 @@ header[data-testid="stHeader"] {{
     color: #94A3B8;
 }}
 
+
 /* СООБЩЕНИЯ */
 
 [data-testid="stChatMessage"] {{
@@ -305,35 +312,35 @@ header[data-testid="stHeader"] {{
     color: #E2E8F0 !important;
 }}
 
-/* АВАТАРЫ */
 
 /* АВАТАРЫ */
 
-[data-testid="stChatMessageAvatarUser"] {
+[data-testid="stChatMessageAvatarUser"] {{
     background: linear-gradient(145deg, #EC4899, #9333EA) !important;
     border: 1px solid #F9A8D4 !important;
     border-radius: 11px !important;
     box-shadow: 0 0 12px #EC489944 !important;
     overflow: hidden !important;
-}
+}}
 
-[data-testid="stChatMessageAvatarAssistant"] {
+[data-testid="stChatMessageAvatarAssistant"] {{
     background: linear-gradient(145deg, #A855F7, #4F46E5) !important;
     border: 1px solid #C084FC !important;
     border-radius: 11px !important;
     box-shadow: 0 0 12px #A855F744 !important;
     overflow: hidden !important;
-}
+}}
 
 [data-testid="stChatMessageAvatarUser"] svg,
-[data-testid="stChatMessageAvatarAssistant"] svg {
+[data-testid="stChatMessageAvatarAssistant"] svg {{
     width: 24px !important;
     height: 24px !important;
     fill: #FFFFFF !important;
     color: #FFFFFF !important;
-}
+}}
 
-/* БЛОКИ КОДА — ЕДИНЫЙ ТЁМНЫЙ ФОН */
+
+/* БЛОКИ КОДА */
 
 [data-testid="stCodeBlock"],
 [data-testid="stCode"],
@@ -357,6 +364,7 @@ header[data-testid="stHeader"] {{
     color: #DCE8F8 !important;
 }}
 
+
 /* КНОПКА КОПИРОВАНИЯ */
 
 [data-testid="stCodeBlock"] button,
@@ -366,6 +374,7 @@ header[data-testid="stHeader"] {{
     border: 1px solid #35425D !important;
     border-radius: 7px !important;
 }}
+
 
 /* ПОЛЕ ВВОДА */
 
@@ -405,6 +414,7 @@ header[data-testid="stHeader"] {{
         0 0 22px #A855F733 !important;
 }}
 
+
 /* КНОПКА ОТПРАВКИ */
 
 [data-testid="stChatInput"] button {{
@@ -433,6 +443,7 @@ header[data-testid="stHeader"] {{
         0 0 28px #10B981AA !important;
 }}
 
+
 /* УБИРАЕМ ЛИШНИЕ РАЗДЕЛИТЕЛИ */
 
 hr {{
@@ -452,16 +463,18 @@ hr {{
 """, unsafe_allow_html=True)
 
 
+# ОТОБРАЖЕНИЕ СООБЩЕНИЙ
+
 def display_message(content: str):
-    parts = re.split(r"(```[\\w+-]*\\n.*?```)", content, flags=re.S)
+    parts = re.split(r"(```[\w+-]*\n.*?```)", content, flags=re.S)
 
     for part in parts:
         if part.startswith("```") and part.endswith("```"):
-            match = re.match(r"```([\\w+-]*)\\n(.*?)```", part, re.S)
+            match = re.match(r"```([\w+-]*)\n(.*?)```", part, re.S)
 
             if match:
                 st.code(
-                    match.group(2).rstrip("\\n"),
+                    match.group(2).rstrip("\n"),
                     language=match.group(1) or "text",
                     wrap_lines=False,
                 )
@@ -473,78 +486,57 @@ def display_message(content: str):
 
 with st.sidebar:
 
+    # ЛОГОТИП AI TEAM
+
     st.markdown(
-    """
-    <div class="brand">
-        <div class="brand-icon">
-            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="robotFace" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#FFFFFF"/>
-                        <stop offset="100%" stop-color="#DDD6FE"/>
-                    </linearGradient>
-                </defs>
+        """
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="robotFace" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#DDD6FE"/>
+                        </linearGradient>
+                    </defs>
 
-                <path d="M24 5V10" stroke="white" stroke-width="3"
-                      stroke-linecap="round"/>
-                <circle cx="24" cy="5" r="3" fill="#FDE68A"/>
+                    <path d="M24 5V10" stroke="white" stroke-width="3"
+                          stroke-linecap="round"/>
+                    <circle cx="24" cy="5" r="3" fill="#FDE68A"/>
 
-                <rect x="7" y="12" width="34" height="29"
-                      rx="10" fill="url(#robotFace)"/>
+                    <rect x="7" y="12" width="34" height="29"
+                          rx="10" fill="url(#robotFace)"/>
 
-                <rect x="12" y="19" width="24" height="14"
-                      rx="5" fill="#6D28D9"/>
+                    <rect x="12" y="19" width="24" height="14"
+                          rx="5" fill="#6D28D9"/>
 
-                <circle cx="18" cy="26" r="3" fill="#67E8F9"/>
-                <circle cx="30" cy="26" r="3" fill="#67E8F9"/>
+                    <circle cx="18" cy="26" r="3" fill="#67E8F9"/>
+                    <circle cx="30" cy="26" r="3" fill="#67E8F9"/>
 
-                <path d="M19 36H29" stroke="#6D28D9"
-                      stroke-width="3" stroke-linecap="round"/>
+                    <path d="M19 36H29" stroke="#6D28D9"
+                          stroke-width="3" stroke-linecap="round"/>
 
-                <path d="M7 22H3M41 22H45"
-                      stroke="white" stroke-width="3"
-                      stroke-linecap="round"/>
-            </svg>
+                    <path d="M7 22H3M41 22H45"
+                          stroke="white" stroke-width="3"
+                          stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <span class="brand-title">AI TEAM</span>
         </div>
-
-        <span class="brand-title">AI TEAM</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown(
         '<div class="team-heading">Команда</div>',
         unsafe_allow_html=True,
     )
 
+    # ВЫБОР АГЕНТА
+
     for agent in AGENTS:
         key = agent["key"]
-
-        # Серый индикатор активности остаётся отдельным от выбора.
-        st.markdown(
-            f"""
-            <style>
-            [class*="st-key-select_{key}"] button {{
-                position: relative;
-            }}
-            [class*="st-key-select_{key}"] button::after {{
-                content: "";
-                position: absolute;
-                left: 13px;
-                top: 50%;
-                transform: translateY(-50%);
-                width: 9px;
-                height: 9px;
-                border-radius: 50%;
-                background: #64748B;
-                box-shadow: 0 0 5px #64748B66;
-                pointer-events: none;
-            }}
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
 
         st.button(
             f"{agent['name']} · {agent['role']}",
@@ -558,6 +550,8 @@ with st.sidebar:
         )
 
     st.write("")
+
+    # КНОПКИ УПРАВЛЕНИЯ
 
     col1, col2 = st.columns(2)
 
