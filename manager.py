@@ -15,7 +15,7 @@ MAX_HISTORY = 6
 TIMEOUT = int(os.getenv("AI_TIMEOUT", "120"))
 MAX_RETRIES = int(os.getenv("AI_MAX_RETRIES", "2"))
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MODEL = MODEL.removeprefix("gemini/")
 
 GREETINGS = {
