@@ -1,4 +1,3 @@
-
 import importlib
 import re
 import streamlit as st
@@ -488,7 +487,8 @@ header[data-testid="stHeader"] {{
 
 /* КНОПКА ОТПРАВКИ */
 
-[data-testid="stChatInput"] button {{
+[data-testid="stChatInput"] button,
+[data-testid="stChatInputSubmitButton"] {{
     background: #293650 !important;
     color: #CBD5E1 !important;
     border: 1px solid #35425D !important;
@@ -499,8 +499,13 @@ header[data-testid="stHeader"] {{
 /* ЗЕЛЁНОЕ СВЕЧЕНИЕ ПРИ ВВОДЕ */
 
 [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button,
-[data-testid="stChatInput"]:focus-within button:enabled {{
+[data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) [data-testid="stChatInputSubmitButton"],
+[data-testid="stChatInput"] button:not(:disabled),
+[data-testid="stChatInputSubmitButton"]:not(:disabled),
+[data-testid="stChatInput"]:focus-within button:enabled,
+[data-testid="stChatInput"]:focus-within [data-testid="stChatInputSubmitButton"]:enabled {{
     background: #059669 !important;
+    background-color: #059669 !important;
     color: #FFFFFF !important;
     border: 1px solid #34D399 !important;
     box-shadow:
@@ -510,8 +515,13 @@ header[data-testid="stHeader"] {{
 }}
 
 [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button:hover,
-[data-testid="stChatInput"]:focus-within button:enabled:hover {{
+[data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) [data-testid="stChatInputSubmitButton"]:hover,
+[data-testid="stChatInput"] button:not(:disabled):hover,
+[data-testid="stChatInputSubmitButton"]:not(:disabled):hover,
+[data-testid="stChatInput"]:focus-within button:enabled:hover,
+[data-testid="stChatInput"]:focus-within [data-testid="stChatInputSubmitButton"]:enabled:hover {{
     background: #047857 !important;
+    background-color: #047857 !important;
     border-color: #6EE7B7 !important;
     box-shadow:
         0 0 7px #10B981,
@@ -593,47 +603,30 @@ def render_message(role, content, department=None):
 
 with st.sidebar:
 
-    # ЛОГОТИП AI TEAM
+    # ЛОГОТИП AI TEAM (компактная строка, чтобы парсер Markdown не превращал SVG в код)
 
-    st.markdown(
-        """
-        <div class="brand">
-            <div class="brand-icon">
-                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="robotFace" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#FFFFFF"/>
-                            <stop offset="100%" stop-color="#DDD6FE"/>
-                        </linearGradient>
-                    </defs>
-
-                    <path d="M24 5V10" stroke="white" stroke-width="3"
-                          stroke-linecap="round"/>
-                    <circle cx="24" cy="5" r="3" fill="#FDE68A"/>
-
-                    <rect x="7" y="12" width="34" height="29"
-                          rx="10" fill="url(#robotFace)"/>
-
-                    <rect x="12" y="19" width="24" height="14"
-                          rx="5" fill="#6D28D9"/>
-
-                    <circle cx="18" cy="26" r="3" fill="#67E8F9"/>
-                    <circle cx="30" cy="26" r="3" fill="#67E8F9"/>
-
-                    <path d="M19 36H29" stroke="#6D28D9"
-                          stroke-width="3" stroke-linecap="round"/>
-
-                    <path d="M7 22H3M41 22H45"
-                          stroke="white" stroke-width="3"
-                          stroke-linecap="round"/>
-                </svg>
-            </div>
-
-            <span class="brand-title">AI TEAM</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    brand_html = (
+        '<div class="brand">'
+        '<div class="brand-icon">'
+        '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'
+        '<defs><linearGradient id="robotFace" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0%" stop-color="#FFFFFF"/>'
+        '<stop offset="100%" stop-color="#DDD6FE"/>'
+        '</linearGradient></defs>'
+        '<path d="M24 5V10" stroke="white" stroke-width="3" stroke-linecap="round"/>'
+        '<circle cx="24" cy="5" r="3" fill="#FDE68A"/>'
+        '<rect x="7" y="12" width="34" height="29" rx="10" fill="url(#robotFace)"/>'
+        '<rect x="12" y="19" width="24" height="14" rx="5" fill="#6D28D9"/>'
+        '<circle cx="18" cy="26" r="3" fill="#67E8F9"/>'
+        '<circle cx="30" cy="26" r="3" fill="#67E8F9"/>'
+        '<path d="M19 36H29" stroke="#6D28D9" stroke-width="3" stroke-linecap="round"/>'
+        '<path d="M7 22H3M41 22H45" stroke="white" stroke-width="3" stroke-linecap="round"/>'
+        '</svg>'
+        '</div>'
+        '<span class="brand-title">AI TEAM</span>'
+        '</div>'
     )
+    st.markdown(brand_html, unsafe_allow_html=True)
 
     st.markdown(
         '<div class="team-heading">Команда</div>',
