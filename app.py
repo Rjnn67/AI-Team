@@ -284,6 +284,77 @@ hr {
 }
 
 
+/* ЛОГОТИП */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 28px 0;
+}
+
+.brand-icon {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    background: #1B2942;
+    border-radius: 9px;
+}
+
+.brand-title {
+    color: #F8FAFC;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* ОТСТУП ПАНЕЛИ */
+
+[data-testid="stSidebar"] > div:first-child {
+    padding: 28px 18px !important;
+}
+
+/* КАРТОЧКИ АГЕНТОВ */
+
+.agent-card {
+    background: #151F35;
+    border: 1px solid #293650;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px 0;
+}
+
+/* УБИРАЕМ ЛИШНИЕ ПОДПИСИ */
+
+[data-testid="stSidebar"] .stCaption {
+    display: none;
+}
+
+/* КНОПКА ОЧИСТКИ */
+
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child button {
+    background: #7F1D2D !important;
+    color: #FFFFFF !important;
+    border: 1px solid #DC3545 !important;
+}
+
+/* КНОПКА ПЕРЕЗАГРУЗКИ */
+
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:last-child button {
+    background: #1D4ED8 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #3B82F6 !important;
+}
+
+/* УБИРАЕМ ДЕКОРАТИВНЫЕ ПОЛОСЫ */
+
+[data-testid="stSidebar"] hr {
+    display: none;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -330,15 +401,20 @@ def display_message(content: str):
             st.markdown(part)
 
 
+
 with st.sidebar:
-    st.markdown("## AI TEAM")
-    st.caption("Ваша команда искусственного интеллекта")
-    st.divider()
+    st.markdown(
+        """
+        <div class="brand">
+            <span class="brand-icon">🤖</span>
+            <span class="brand-title">AI TEAM</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown("### Команда")
     render_agents()
-
-    st.divider()
 
     st.markdown("### Выбрать агента")
 
@@ -357,12 +433,13 @@ with st.sidebar:
         save_history([])
         st.rerun()
 
-    if col2.button("Релоад", use_container_width=True):
+    if col2.button("Перезагрузка", use_container_width=True):
         import agents, crew, manager
         importlib.reload(agents)
         importlib.reload(crew)
         importlib.reload(manager)
         st.rerun()
+
 
 
 current_agent = KEY_TO_AGENT[picked_key]
