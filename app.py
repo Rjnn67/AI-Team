@@ -253,15 +253,49 @@ hr {
     background-color: transparent;
 }
 
+
+/* БЛОКИ КОДА */
+
+[data-testid="stCodeBlock"],
+[data-testid="stCode"],
+.stCodeBlock,
+.stCodeBlock pre,
+.stCodeBlock code,
+[data-testid="stCodeBlock"] pre,
+[data-testid="stCodeBlock"] code {
+    background: #0E1729 !important;
+    color: #E2E8F0 !important;
+}
+
+[data-testid="stCodeBlock"] {
+    border: 1px solid #35425D !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+[data-testid="stCodeBlock"] button {
+    background: #1B2942 !important;
+    color: #E2E8F0 !important;
+    border-color: #35425D !important;
+}
+
+[data-testid="stCodeBlock"] button:hover {
+    background: #293650 !important;
+}
+
+
 </style>
 """, unsafe_allow_html=True)
+
 
 
 def render_agents():
     for agent in AGENTS:
         active = agent["key"] in st.session_state.active_agents
+        selected = agent["key"] == st.session_state.agent_radio
+
+        color = agent["color"] if (active or selected) else "#475569"
         dot_class = "agent-dot active" if active else "agent-dot"
-        color = agent["color"] if active else "#475569"
 
         st.markdown(
             f"""
