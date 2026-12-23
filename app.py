@@ -1,8 +1,8 @@
-import re
-import importlib
-import streamlit as st
-from storage import load_history, save_history, append_message
 
+import importlib
+import re
+import streamlit as st
+from storage import append_message, load_history, save_history
 
 st.set_page_config(
     page_title="AI Team",
@@ -10,86 +10,187 @@ st.set_page_config(
     layout="wide",
 )
 
-st.markdown(
-    """
-<style>
-.stApp {
-    max-width: 1100px;
-    margin: auto;
+AGENTS = [
+    {"key": "manager", "name": "Менеджер", "role": "Управление", "color": "#A855F7", "placeholder": "Напиши менеджеру..."},
+    {"key": "dev", "name": "Программист", "role": "Разработка", "color": "#3B82F6", "placeholder": "Поставь задачу программисту..."},
+    {"key": "design", "name": "Дизайнер", "role": "Визуальные решения", "color": "#10B981", "placeholder": "Опиши задачу дизайнеру..."},
+]
+
+KEY_TO_AGENT = {a["key"]: a for a in AGENTS}
+DEPT_LABELS = {
+    "direct": "Менеджер",
+    "programmer": "Программист",
+    "designer": "Дизайнер",
+    "both": "Команда",
 }
-
-div[data-testid="stChatMessage"] {
-    max-width: 100%;
-}
-
-div[data-testid="stChatInput"]:focus-within {
-    border-color: #22c55e !important;
-    box-shadow: 0 0 0 1px #22c55e !important;
-}
-
-div[data-testid="stChatInput"] textarea:focus {
-    outline: none !important;
-    box-shadow: none !important;
-}
-
-div[data-testid="stButton"] button:focus {
-    border-color: #22c55e !important;
-    color: #22c55e !important;
-    box-shadow: 0 0 0 1px #22c55e !important;
-}
-</style>
-""",
-    unsafe_allow_html=True,
-)
-
-st.title("🤖 AI Team")
-st.caption("Единый центр управления интеллектуальной командой")
-
-st.sidebar.title("Наша команда")
-st.sidebar.write("👔 Менеджер — управление")
-st.sidebar.write("💻 Программист — разработка")
-st.sidebar.write("🎨 Дизайнер — визуальные решения")
 
 if "messages" not in st.session_state:
     st.session_state.messages = load_history()
 
+if "agent_radio" not in st.session_state:
+    st.session_state.agent_radio = "manager"
+
+if "active_agents" not in st.session_state:
+    st.session_state.active_agents = []
+
+st.markdown("""
+<style>
+.stApp {
+    background: #0B1020;
+    color: #E5E7EB;
+}
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+.block-container {
+    max-width: 1250px;
+    padding-top: 2rem;
+}
+[data-testid="stSidebar"] {
+    background: #10172A;
+    border-right: 1px solid #25304A;
+}
+[data-testid="stSidebar"] > div {
+    padding-top: 2rem;
+}
+.agent-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin: 8px 0;
+    background: #151F35;
+    border: 1px solid #293650;
+    border-radius: 12px;
+}
+.agent-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.agent-dot.active {
+    box-shadow: 0 0 12px currentColor;
+}
+.agent-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F1F5F9;
+}
+.agent-role {
+    font-size: 12px;
+    color: #94A3B8;
+    margin-top: 3px;
+}
+.welcome {
+    text-align: center;
+    padding: 100px 20px 70px;
+}
+.welcome h1 {
+    font-size: 42px;
+    color: #F8FAFC;
+    font-weight: 700;
+}
+.welcome p {
+    color: #94A3B8;
+    font-size: 16px;
+}
+.stChatMessage {
+    background: #151F35;
+    border: 1px solid #293650;
+    border-radius: 14px;
+}
+.stChatInput textarea {
+    background: #151F35;
+}
+div[data-testid="stChatInput"] {
+    border-color: #35425D;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+def render_agents():
+    for agent in AGENTS:
+        active = agent["key"] in st.session_state.active_agents
+        dot_class = "agent-dot active" if active else "agent-dot"
+        glow = agent["color"] if active else "#475569"
+
+        st.markdown(
+            f"""
+            <div class="agent-card">
+                <div class="{dot_class}"
+                     style="background:{glow}; color:{glow};"></div>
+                <div>
+                    <div class="agent-name">{agent['name']}</div>
+                    <div class="agent-role">{agent['role']}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
 
 def display_message(content: str):
     parts = re.split(r"(```[\w+-]*\n.*?```)", content, flags=re.S)
-
     for part in parts:
         if part.startswith("```") and part.endswith("```"):
             match = re.match(r"```([\w+-]*)\n(.*?)```", part, re.S)
             if match:
-                language = match.group(1) or "text"
-                code = match.group(2).rstrip("\n")
-                st.code(code, language=language, wrap_lines=False)
+                st.code(
+                    match.group(2).rstrip("\n"),
+                    language=match.group(1) or "text",
+                    wrap_lines=False,
+                )
         elif part.strip():
             st.markdown(part)
 
 
-col1, col2 = st.sidebar.columns(2)
-if col1.button("Очистить"):
-    st.session_state.messages = []
-    save_history([])
-    st.rerun()
+with st.sidebar:
+    st.markdown("## AI TEAM")
+    st.caption("Ваша команда искусственного интеллекта")
+    st.divider()
 
-if col2.button("Релоад"):
-    import agents
-    import crew
-    import manager
+    st.markdown("### Команда")
+    render_agents()
 
-    importlib.reload(agents)
-    importlib.reload(crew)
-    importlib.reload(manager)
-    st.rerun()
+    st.divider()
+    st.markdown("### Выбрать агента")
 
-DEPT_LABELS = {
-    "direct": "👔 Менеджер",
-    "programmer": "💻 Программист",
-    "designer": "🎨 Дизайнер",
-    "both": "👥 Команда",
-}
+    picked_key = st.radio(
+        "Активный агент",
+        options=[a["key"] for a in AGENTS],
+        format_func=lambda key: KEY_TO_AGENT[key]["name"],
+        key="agent_radio",
+        label_visibility="collapsed",
+    )
+
+    col1, col2 = st.columns(2)
+
+    if col1.button("Очистить", use_container_width=True):
+        st.session_state.messages = []
+        save_history([])
+        st.rerun()
+
+    if col2.button("Релоад", use_container_width=True):
+        import agents, crew, manager
+        importlib.reload(agents)
+        importlib.reload(crew)
+        importlib.reload(manager)
+        st.rerun()
+
+
+current_agent = KEY_TO_AGENT[picked_key]
+
+st.markdown(
+    """
+    <div class="welcome">
+        <h1>Команда ИИ</h1>
+        <p>Поставьте задачу — команда поможет воплотить её в жизнь.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -98,7 +199,7 @@ for message in st.session_state.messages:
         display_message(message["content"])
 
 
-if prompt := st.chat_input("Напиши менеджеру..."):
+if prompt := st.chat_input(current_agent["placeholder"]):
     st.session_state.messages = append_message(
         st.session_state.messages,
         role="user",
@@ -110,11 +211,12 @@ if prompt := st.chat_input("Напиши менеджеру..."):
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
-        with st.spinner("Менеджер думает..."):
+        with st.spinner("Менеджер обрабатывает задачу..."):
             try:
                 import manager
-
-                answer, department = manager.ask_manager_with_meta(st.session_state.messages)
+                answer, department = manager.ask_manager_with_meta(
+                    st.session_state.messages
+                )
             except Exception as error:
                 answer = f"Ошибка: {type(error).__name__}: {error}"
                 department = "direct"
@@ -123,8 +225,8 @@ if prompt := st.chat_input("Напиши менеджеру..."):
         display_message(answer)
 
     import manager
-
     status = "error" if manager.is_error_message(answer) else "ok"
+
     st.session_state.messages = append_message(
         st.session_state.messages,
         role="assistant",
@@ -132,15 +234,4 @@ if prompt := st.chat_input("Напиши менеджеру..."):
         department=department,
         status=status,
     )
-
-counts = {}
-for msg in st.session_state.messages:
-    if msg.get("role") == "assistant":
-        dept = msg.get("department") or "direct"
-        counts[dept] = counts.get(dept, 0) + 1
-
-if counts:
-    st.sidebar.divider()
-    for dept, label in DEPT_LABELS.items():
-        if counts.get(dept):
-            st.sidebar.caption(f"{label}: {counts[dept]}")
+    st.rerun()
