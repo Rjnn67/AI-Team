@@ -115,17 +115,13 @@ for agent in AGENTS:
     color = agent["color"]
     selected = st.session_state.selected_agent == key
 
-    if selected:
+        if selected:
         radio_background = (
             f"radial-gradient(circle, {color} 0 4px, "
             f"#151F35 4.5px 7px, {color} 7.5px 8px, transparent 8.5px)"
         )
-        selected_css = f"""
+        selected_css = """
             background-color: #19243A !important;
-            border-color: {color}88 !important;
-            box-shadow:
-                0 0 12px {color}44,
-                inset 0 0 12px {color}11 !important;
         """
     else:
         radio_background = (
@@ -133,6 +129,7 @@ for agent in AGENTS:
             "#475569 5.5px 7px, transparent 7.5px)"
         )
         selected_css = ""
+
 
     agent_css += f"""
     [class*="st-key-select_{key}"] button {{
