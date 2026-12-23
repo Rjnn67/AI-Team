@@ -486,8 +486,6 @@ header[data-testid="stHeader"] {{
 
 /* КНОПКА ОТПРАВКИ */
 
-/* КНОПКА ОТПРАВКИ */
-
 [data-testid="stChatInputSubmitButton"],
 button[data-testid="stChatInputSubmitButton"],
 [data-testid="stChatInput"] button[type="submit"],
