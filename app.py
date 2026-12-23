@@ -2,6 +2,7 @@
 import importlib
 import re
 import streamlit as st
+
 from storage import append_message, load_history, save_history
 
 st.set_page_config(
@@ -56,7 +57,7 @@ if "active_agents" not in st.session_state:
 st.markdown("""
 <style>
 
-/* ОСНОВА */
+/* ОСНОВНОЙ ФОН */
 
 .stApp {
     background: #0B1020 !important;
@@ -77,7 +78,7 @@ header[data-testid="stHeader"] {
     padding-bottom: 7rem;
 }
 
-/* SIDEBAR */
+/* БОКОВАЯ ПАНЕЛЬ */
 
 [data-testid="stSidebar"] {
     background: #10172A !important;
@@ -92,9 +93,9 @@ header[data-testid="stHeader"] {
     padding: 28px 20px !important;
 }
 
-[data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3 {
     color: #F8FAFC !important;
+    margin-bottom: 18px !important;
 }
 
 /* ЛОГОТИП */
@@ -103,7 +104,7 @@ header[data-testid="stHeader"] {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 0 0 30px 0;
+    margin-bottom: 30px;
 }
 
 .brand-icon {
@@ -125,72 +126,54 @@ header[data-testid="stHeader"] {
     letter-spacing: 1px;
 }
 
-/* ЗАГОЛОВКИ */
-
-[data-testid="stSidebar"] h3 {
-    margin-top: 10px !important;
-    margin-bottom: 16px !important;
-}
-
 /* КАРТОЧКИ АГЕНТОВ */
 
-[data-testid="stSidebar"] [role="radiogroup"] {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 13px !important;
+[data-testid="stSidebar"] [class*="st-key-select_manager"],
+[data-testid="stSidebar"] [class*="st-key-select_dev"],
+[data-testid="stSidebar"] [class*="st-key-select_design"] {
+    margin-bottom: 12px;
 }
 
-/* Общая карточка */
-
-[data-testid="stSidebar"] [role="radiogroup"] label {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    min-height: 65px !important;
-    box-sizing: border-box !important;
-    padding: 13px 14px 13px 42px !important;
-    margin: 0 !important;
+[data-testid="stSidebar"] [class*="st-key-select_manager"] button,
+[data-testid="stSidebar"] [class*="st-key-select_dev"] button,
+[data-testid="stSidebar"] [class*="st-key-select_design"] button {
+    width: 100%;
+    min-height: 70px;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    white-space: pre-line !important;
     background: #151F35 !important;
+    color: #F1F5F9 !important;
+    border-radius: 13px !important;
     border: 1px solid #35425D !important;
     border-left-width: 3px !important;
-    border-radius: 12px !important;
-    cursor: pointer !important;
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        transform 0.2s ease !important;
+    padding: 12px 15px 12px 38px !important;
+    position: relative !important;
+    transition: all 0.2s ease !important;
 }
 
-/* Убираем стандартные радио-кружки */
+/* Цвет каждой рамки */
 
-[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
-    display: none !important;
-}
-
-/* Цветные рамки карточек */
-
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(1) {
+[data-testid="stSidebar"] [class*="st-key-select_manager"] button {
     border-color: #A855F7 !important;
-    border-left-color: #A855F7 !important;
 }
 
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(2) {
+[data-testid="stSidebar"] [class*="st-key-select_dev"] button {
     border-color: #3B82F6 !important;
-    border-left-color: #3B82F6 !important;
 }
 
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(3) {
+[data-testid="stSidebar"] [class*="st-key-select_design"] button {
     border-color: #10B981 !important;
-    border-left-color: #10B981 !important;
 }
 
-/* Светодиодные индикаторы */
+/* Серые индикаторы — выбор не включает свечение */
 
-[data-testid="stSidebar"] [role="radiogroup"] label::before {
+[data-testid="stSidebar"] [class*="st-key-select_manager"] button::before,
+[data-testid="stSidebar"] [class*="st-key-select_dev"] button::before,
+[data-testid="stSidebar"] [class*="st-key-select_design"] button::before {
     content: "";
     position: absolute;
-    left: 17px;
+    left: 15px;
     top: 50%;
     transform: translateY(-50%);
     width: 9px;
@@ -198,121 +181,66 @@ header[data-testid="stHeader"] {
     border-radius: 50%;
     background: #64748B;
     box-shadow: 0 0 3px #64748B;
-    transition: all 0.2s ease;
 }
 
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(1)::before {
-    --agent-color: #A855F7;
+/* Выбранная карточка */
+
+[data-testid="stSidebar"] [class*="st-key-select_manager"] button:hover {
+    background: #211B38 !important;
+    box-shadow: 0 0 12px #A855F733 !important;
 }
 
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(2)::before {
-    --agent-color: #3B82F6;
+[data-testid="stSidebar"] [class*="st-key-select_dev"] button:hover {
+    background: #172640 !important;
+    box-shadow: 0 0 12px #3B82F633 !important;
 }
 
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(3)::before {
-    --agent-color: #10B981;
+[data-testid="stSidebar"] [class*="st-key-select_design"] button:hover {
+    background: #142C2B !important;
+    box-shadow: 0 0 12px #10B98133 !important;
 }
 
-/* Подсветка выбранного агента */
+/* ВЫБРАННЫЙ АГЕНТ */
 
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
-    background: #1B2942 !important;
-    transform: translateY(-1px);
+[data-testid="stSidebar"] [class*="st-key-select_manager"] button:focus:not(:active) {
+    border-color: #A855F7 !important;
+    box-shadow: 0 0 12px #A855F755 !important;
 }
 
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(1):has(input:checked) {
-    box-shadow:
-        0 0 5px #A855F755,
-        0 0 15px #A855F722,
-        inset 0 0 12px #A855F710 !important;
+[data-testid="stSidebar"] [class*="st-key-select_dev"] button:focus:not(:active) {
+    border-color: #3B82F6 !important;
+    box-shadow: 0 0 12px #3B82F655 !important;
 }
 
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(2):has(input:checked) {
-    box-shadow:
-        0 0 5px #3B82F655,
-        0 0 15px #3B82F622,
-        inset 0 0 12px #3B82F610 !important;
-}
-
-[data-testid="stSidebar"] [role="radiogroup"] label:nth-of-type(3):has(input:checked) {
-    box-shadow:
-        0 0 5px #10B98155,
-        0 0 15px #10B98122,
-        inset 0 0 12px #10B98110 !important;
-}
-
-/* Свечение выбранной точки */
-
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked)::before {
-    background: var(--agent-color) !important;
-    box-shadow:
-        0 0 4px var(--agent-color),
-        0 0 9px var(--agent-color),
-        0 0 16px var(--agent-color) !important;
-}
-
-/* Текст агентов */
-
-[data-testid="stSidebar"] [role="radiogroup"] label p {
-    color: #F1F5F9 !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    margin: 0 !important;
-}
-
-[data-testid="stSidebar"] [role="radiogroup"] label:hover {
-    background: #1B2942 !important;
-}
-
-/* СКРЫВАЕМ ПОДПИСЬ RADIO */
-
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
-    display: none !important;
+[data-testid="stSidebar"] [class*="st-key-select_design"] button:focus:not(:active) {
+    border-color: #10B981 !important;
+    box-shadow: 0 0 12px #10B98155 !important;
 }
 
 /* КНОПКИ SIDEBAR */
 
 .stButton > button {
-    min-height: 40px !important;
-    background: #1B2942 !important;
     color: #E2E8F0 !important;
-    border: 1px solid #35425D !important;
-    border-radius: 10px !important;
     font-weight: 600 !important;
     transition: all 0.2s ease !important;
 }
 
-.stButton > button:hover {
-    color: #FFFFFF !important;
-    filter: brightness(1.2);
-}
-
 /* ОЧИСТИТЬ */
 
-[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child button {
+[data-testid="stSidebar"] [class*="st-key-clear_history"] button {
     background: #7F1D2D !important;
     border: 1px solid #DC3545 !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 0 8px #DC354522 !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child button:hover {
-    background: #991B2B !important;
-    box-shadow: 0 0 12px #DC354555 !important;
+    color: white !important;
+    border-radius: 10px !important;
 }
 
 /* ПЕРЕЗАГРУЗКА */
 
-[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:last-child button {
+[data-testid="stSidebar"] [class*="st-key-reload_app"] button {
     background: #1D4ED8 !important;
     border: 1px solid #3B82F6 !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 0 8px #3B82F622 !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:last-child button:hover {
-    background: #1E40AF !important;
-    box-shadow: 0 0 12px #3B82F655 !important;
+    color: white !important;
+    border-radius: 10px !important;
 }
 
 /* ПРИВЕТСТВИЕ */
@@ -348,12 +276,23 @@ header[data-testid="stHeader"] {
     color: #E2E8F0 !important;
 }
 
-/* КОД */
+/* АВАТАРЫ */
+
+[data-testid="stChatMessage"] [data-testid="chatAvatarIcon-user"] {
+    background: #F08AA4 !important;
+}
+
+[data-testid="stChatMessage"] [data-testid="chatAvatarIcon-assistant"] {
+    background: #F2A66F !important;
+}
+
+/* ПОЛНОСТЬЮ ТЁМНЫЕ БЛОКИ КОДА */
 
 [data-testid="stCodeBlock"],
 [data-testid="stCodeBlock"] > div,
 [data-testid="stCodeBlock"] pre,
 [data-testid="stCodeBlock"] code,
+[data-testid="stCodeBlock"] [data-testid="stCode"],
 .stCodeBlock,
 .stCodeBlock pre,
 .stCodeBlock code {
@@ -362,13 +301,13 @@ header[data-testid="stHeader"] {
 }
 
 [data-testid="stCodeBlock"] {
-    border: 1px solid #35425D !important;
+    border: 1px solid #293650 !important;
     border-radius: 12px !important;
     overflow: hidden !important;
 }
 
 [data-testid="stCodeBlock"] button {
-    background: #17243A !important;
+    background: #111D32 !important;
     color: #CBD5E1 !important;
     border: 1px solid #35425D !important;
     border-radius: 7px !important;
@@ -376,7 +315,7 @@ header[data-testid="stHeader"] {
 
 [data-testid="stCodeBlock"] button:hover {
     background: #263653 !important;
-    color: #FFFFFF !important;
+    color: white !important;
 }
 
 /* НИЖНЯЯ ПАНЕЛЬ */
@@ -390,9 +329,10 @@ header[data-testid="stHeader"] {
 
 [data-testid="stChatInput"] {
     background: #151F35 !important;
-    border: 1px solid #35425D !important;
+    border: 1px solid #6D3CC3 !important;
     border-radius: 14px !important;
-    box-shadow: none !important;
+    box-shadow: 0 0 5px #A855F722 !important;
+    transition: all 0.2s ease !important;
 }
 
 [data-testid="stChatInput"] > div {
@@ -403,27 +343,37 @@ header[data-testid="stHeader"] {
 [data-testid="stChatInput"] textarea {
     background: transparent !important;
     color: #F1F5F9 !important;
-    caret-color: #10B981 !important;
+    caret-color: #A855F7 !important;
 }
 
 [data-testid="stChatInput"] textarea::placeholder {
     color: #94A3B8 !important;
 }
 
-/* КНОПКА ОТПРАВКИ — НЕАКТИВНАЯ */
+/* ФИОЛЕТОВОЕ СВЕЧЕНИЕ ПРИ ФОКУСЕ */
+
+[data-testid="stChatInput"]:focus-within {
+    border: 1px solid #A855F7 !important;
+    box-shadow:
+        0 0 5px #A855F7,
+        0 0 12px #A855F766,
+        0 0 22px #A855F733 !important;
+}
+
+/* КНОПКА ОТПРАВКИ */
 
 [data-testid="stChatInput"] button {
     background: #293650 !important;
-    color: #94A3B8 !important;
+    color: #CBD5E1 !important;
     border: 1px solid #35425D !important;
     border-radius: 9px !important;
     transition: all 0.2s ease !important;
 }
 
-/* КНОПКА ОТПРАВКИ — ЕСТЬ ТЕКСТ */
+/* ЗЕЛЁНЫЙ LED ПРИ ВВЕДЁННОМ ТЕКСТЕ */
 
 [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button {
-    background: #10B981 !important;
+    background: #059669 !important;
     color: #FFFFFF !important;
     border: 1px solid #34D399 !important;
     box-shadow:
@@ -433,24 +383,11 @@ header[data-testid="stHeader"] {
 }
 
 [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button:hover {
-    background: #059669 !important;
+    background: #047857 !important;
     box-shadow:
-        0 0 6px #10B981,
-        0 0 14px #10B981,
-        0 0 25px #10B981AA !important;
-}
-
-/* ФОКУС ПОЛЯ ВВОДА */
-
-[data-testid="stChatInput"]:focus-within {
-    border-color: #DC3545 !important;
-}
-
-/* УБИРАЕМ РАЗДЕЛИТЕЛИ */
-
-hr,
-[data-testid="stSidebar"] hr {
-    display: none !important;
+        0 0 7px #10B981,
+        0 0 15px #10B981,
+        0 0 26px #10B981AA !important;
 }
 
 /* ПОДПИСИ */
@@ -459,8 +396,10 @@ hr,
     color: #94A3B8 !important;
 }
 
-[data-testid="stMarkdownContainer"] {
-    color: #E2E8F0;
+/* УБИРАЕМ ЛИШНИЕ РАЗДЕЛИТЕЛИ */
+
+hr {
+    display: none !important;
 }
 
 /* ФОН КОНТЕЙНЕРОВ */
@@ -492,7 +431,7 @@ def display_message(content: str):
             st.markdown(part)
 
 
-# SIDEBAR
+# БОКОВАЯ ПАНЕЛЬ
 
 with st.sidebar:
 
@@ -508,41 +447,53 @@ with st.sidebar:
 
     st.markdown("### Команда")
 
-    picked_key = st.radio(
-        "Выбрать агента",
-        options=[a["key"] for a in AGENTS],
-        format_func=lambda key: (
-            KEY_TO_AGENT[key]["name"]
-            + "  ·  "
-            + KEY_TO_AGENT[key]["role"]
-        ),
-        key="agent_radio",
-        label_visibility="collapsed",
-    )
+    # Карточки агентов
+    for agent in AGENTS:
+        if st.button(
+            f"{agent['name']}\n{agent['role']}",
+            key=f"select_{agent['key']}",
+            use_container_width=True,
+        ):
+            st.session_state.agent_radio = agent["key"]
+            st.rerun()
+
+    picked_key = st.session_state.agent_radio
+
+    st.markdown("<div style='height:20px'></div>", unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
-    if col1.button("Очистить", use_container_width=True):
-        st.session_state.messages = []
-        save_history([])
-        st.rerun()
+    with col1:
+        if st.button(
+            "Очистить",
+            key="clear_history",
+            use_container_width=True,
+        ):
+            st.session_state.messages = []
+            save_history([])
+            st.rerun()
 
-    if col2.button("Перезагрузка", use_container_width=True):
-        import agents
-        import crew
-        import manager
+    with col2:
+        if st.button(
+            "Перезагрузка",
+            key="reload_app",
+            use_container_width=True,
+        ):
+            import agents
+            import crew
+            import manager
 
-        importlib.reload(agents)
-        importlib.reload(crew)
-        importlib.reload(manager)
+            importlib.reload(agents)
+            importlib.reload(crew)
+            importlib.reload(manager)
 
-        st.rerun()
+            st.rerun()
 
 
 current_agent = KEY_TO_AGENT[picked_key]
 
 
-# ПРИВЕТСТВИЕ
+# ПРИВЕТСТВЕННАЯ ОБЛАСТЬ
 
 st.markdown(
     """
@@ -555,11 +506,16 @@ st.markdown(
 )
 
 
-# ИСТОРИЯ ЧАТА
+# ИСТОРИЯ СООБЩЕНИЙ
 
 for message in st.session_state.messages:
 
-    with st.chat_message(message["role"]):
+    if message["role"] == "user":
+        avatar = "🙂"
+    else:
+        avatar = "🤖"
+
+    with st.chat_message(message["role"], avatar=avatar):
 
         if message.get("role") == "assistant" and message.get("department"):
             st.caption(
@@ -572,7 +528,7 @@ for message in st.session_state.messages:
         display_message(message["content"])
 
 
-# ВВОД СООБЩЕНИЯ
+# ПОЛЕ ВВОДА
 
 if prompt := st.chat_input(current_agent["placeholder"]):
 
@@ -583,10 +539,10 @@ if prompt := st.chat_input(current_agent["placeholder"]):
         status="ok",
     )
 
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar="🙂"):
         st.markdown(prompt)
 
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar="🤖"):
 
         with st.spinner("Менеджер обрабатывает задачу..."):
 
