@@ -57,7 +57,57 @@ if "active_agents" not in st.session_state:
     st.session_state.active_agents = []
 
 
-# ДИНАМИЧЕСКИЕ ЦВЕТА КАРТОЧЕК
+# =====================================================
+# SVG АВАТАРЫ
+# =====================================================
+
+USER_AVATAR = """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <defs>
+        <linearGradient id="userGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#EC4899"/>
+            <stop offset="100%" stop-color="#7C3AED"/>
+        </linearGradient>
+    </defs>
+    <rect width="48" height="48" rx="13" fill="url(#userGradient)"/>
+    <circle cx="24" cy="17" r="8" fill="#FFFFFF"/>
+    <path d="M9 42c1-9 7-14 15-14s14 5 15 14"
+          fill="#FFFFFF"/>
+    <circle cx="24" cy="17" r="8" fill="#FCE7F3"/>
+    <path d="M16 18c0-6 3-10 8-10s8 4 8 10"
+          fill="#FFFFFF"/>
+</svg>
+"""
+
+AI_AVATAR = """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <defs>
+        <linearGradient id="aiGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#A855F7"/>
+            <stop offset="100%" stop-color="#4338CA"/>
+        </linearGradient>
+    </defs>
+    <rect width="48" height="48" rx="13" fill="url(#aiGradient)"/>
+    <path d="M24 5v6" stroke="#FFFFFF" stroke-width="2.5"
+          stroke-linecap="round"/>
+    <circle cx="24" cy="5" r="3" fill="#67E8F9"/>
+    <rect x="7" y="12" width="34" height="29" rx="10"
+          fill="#F8FAFC"/>
+    <rect x="12" y="19" width="24" height="14" rx="5"
+          fill="#312E81"/>
+    <circle cx="18" cy="26" r="3" fill="#67E8F9"/>
+    <circle cx="30" cy="26" r="3" fill="#67E8F9"/>
+    <path d="M19 36h10" stroke="#7C3AED" stroke-width="3"
+          stroke-linecap="round"/>
+    <path d="M7 22H3M41 22h4" stroke="#FFFFFF"
+          stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+"""
+
+
+# =====================================================
+# CSS КАРТОЧЕК АГЕНТОВ
+# =====================================================
 
 agent_css = ""
 
@@ -73,7 +123,10 @@ for agent in AGENTS:
         )
         selected_css = f"""
             background-color: #19243A !important;
-            box-shadow: 0 0 13px {color}33 !important;
+            border-color: {color}88 !important;
+            box-shadow:
+                0 0 12px {color}44,
+                inset 0 0 12px {color}11 !important;
         """
     else:
         radio_background = (
@@ -104,34 +157,33 @@ for agent in AGENTS:
 
         white-space: normal !important;
         position: relative !important;
-        overflow: hidden !important;
+        overflow: visible !important;
 
         transition: all .2s ease !important;
         {selected_css}
     }}
 
-    /* СВЕТЯЩАЯСЯ L-ОБРАЗНАЯ РАМКА */
+    /* L-ОБРАЗНОЕ НЕОНОВОЕ СВЕЧЕНИЕ */
 
     [class*="st-key-select_{key}"] button::before {{
         content: "";
         position: absolute;
-        top: 1px;
-        left: 1px;
+        top: 0;
+        left: 0;
         width: 34%;
         height: 48%;
         border-top: 2px solid {color};
         border-left: 2px solid {color};
         border-top-left-radius: 11px;
         box-shadow:
-            -2px -2px 5px {color}88,
-            0 0 9px {color}99,
-            inset 2px 2px 5px {color}22;
-        filter: drop-shadow(0 0 4px {color});
+            0 0 5px {color},
+            0 0 10px {color},
+            inset 2px 2px 5px {color}44;
         pointer-events: none;
-        z-index: 2;
+        z-index: 5;
     }}
 
-    /* СЕРЫЙ ИНДИКАТОР СТАТУСА */
+    /* СЕРЫЙ ИНДИКАТОР */
 
     [class*="st-key-select_{key}"] button::after {{
         content: "";
@@ -149,25 +201,25 @@ for agent in AGENTS:
 
     [class*="st-key-select_{key}"] button:hover {{
         background-color: #202D45 !important;
-        border-color: {color}88 !important;
-        filter: brightness(1.08);
+        border-color: {color} !important;
+        filter: brightness(1.1);
     }}
 
     [class*="st-key-select_{key}"] button:focus {{
         outline: none !important;
         box-shadow:
-            0 0 8px {color}66,
-            0 0 15px {color}33 !important;
+            0 0 10px {color}66,
+            0 0 18px {color}33 !important;
     }}
     """
 
 
+# =====================================================
 # ОСНОВНЫЕ СТИЛИ
+# =====================================================
 
 st.markdown(f"""
 <style>
-
-/* ОСНОВНОЙ ФОН */
 
 .stApp {{
     background: #0B1020 !important;
@@ -205,7 +257,7 @@ header[data-testid="stHeader"] {{
 }}
 
 
-/* ЛОГОТИП AI TEAM */
+/* ЛОГОТИП */
 
 .brand {{
     display: flex;
@@ -215,7 +267,6 @@ header[data-testid="stHeader"] {{
     min-width: 0;
     margin: 0 0 30px;
     padding: 5px 0;
-    overflow: visible;
 }}
 
 .brand-icon {{
@@ -229,9 +280,8 @@ header[data-testid="stHeader"] {{
     border: 1px solid #C084FC;
     border-radius: 13px;
     box-shadow:
-        0 0 10px #A855F766,
-        0 0 20px #A855F733;
-    overflow: hidden;
+        0 0 12px #A855F766,
+        0 0 22px #A855F733;
 }}
 
 .brand-icon svg {{
@@ -313,56 +363,51 @@ header[data-testid="stHeader"] {{
 
 /* СООБЩЕНИЯ */
 
-[data-testid="stChatMessage"] {{
+.message-row {{
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin: 0 0 15px 0;
+    width: 100%;
+}}
+
+.message-avatar {{
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 0 12px #A855F744;
+    border: 1px solid #A78BFA;
+}}
+
+.message-avatar svg {{
+    display: block;
+    width: 100%;
+    height: 100%;
+}}
+
+.message-avatar.user {{
+    border-color: #F9A8D4;
+    box-shadow: 0 0 12px #EC489966;
+}}
+
+.message-avatar.ai {{
+    border-color: #C084FC;
+    box-shadow: 0 0 12px #A855F766;
+}}
+
+
+/* КОНТЕЙНЕР СООБЩЕНИЯ */
+
+[data-testid="stVerticalBlockBorderWrapper"] {{
     background: #151F35 !important;
     border: 1px solid #293650 !important;
     border-radius: 14px !important;
-    padding: 18px !important;
-    margin-bottom: 14px !important;
 }}
 
-[data-testid="stChatMessage"] p {{
+[data-testid="stVerticalBlockBorderWrapper"] p {{
     color: #E2E8F0 !important;
-}}
-
-
-/* ЦВЕТНЫЕ АВАТАРЫ */
-
-[data-testid="stChatMessageAvatarUser"] {{
-    background: linear-gradient(145deg, #EC4899, #9333EA) !important;
-    border: 1px solid #F9A8D4 !important;
-    border-radius: 11px !important;
-    box-shadow:
-        0 0 8px #EC489966,
-        0 0 16px #EC489944 !important;
-    overflow: hidden !important;
-}}
-
-[data-testid="stChatMessageAvatarAssistant"] {{
-    background: linear-gradient(145deg, #A855F7, #4F46E5) !important;
-    border: 1px solid #C084FC !important;
-    border-radius: 11px !important;
-    box-shadow:
-        0 0 8px #A855F766,
-        0 0 16px #A855F744 !important;
-    overflow: hidden !important;
-}}
-
-/* ИКОНКИ ВНУТРИ АВАТАРОВ */
-
-[data-testid="stChatMessageAvatarUser"] *,
-[data-testid="stChatMessageAvatarAssistant"] * {{
-    color: #FFFFFF !important;
-    fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    opacity: 1 !important;
-}}
-
-[data-testid="stChatMessageAvatarUser"] svg,
-[data-testid="stChatMessageAvatarAssistant"] svg {{
-    width: 24px !important;
-    height: 24px !important;
 }}
 
 
@@ -451,9 +496,10 @@ header[data-testid="stHeader"] {{
     transition: all .2s ease !important;
 }}
 
-/* ЗЕЛЁНЫЙ LED ПРИ ВВОДЕ ТЕКСТА */
+/* ЗЕЛЁНОЕ СВЕЧЕНИЕ ПРИ ВВОДЕ */
 
-[data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button {{
+[data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button,
+[data-testid="stChatInput"]:focus-within button:enabled {{
     background: #059669 !important;
     color: #FFFFFF !important;
     border: 1px solid #34D399 !important;
@@ -463,7 +509,8 @@ header[data-testid="stHeader"] {{
         0 0 22px #10B98188 !important;
 }}
 
-[data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button:hover {{
+[data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button:hover,
+[data-testid="stChatInput"]:focus-within button:enabled:hover {{
     background: #047857 !important;
     border-color: #6EE7B7 !important;
     box-shadow:
@@ -483,16 +530,13 @@ hr {{
     color: #94A3B8 !important;
 }}
 
-[data-testid="stVerticalBlock"],
-[data-testid="stHorizontalBlock"] {{
-    background: transparent !important;
-}}
-
 </style>
 """, unsafe_allow_html=True)
 
 
+# =====================================================
 # ОТОБРАЖЕНИЕ СООБЩЕНИЙ
+# =====================================================
 
 def display_message(content: str):
     parts = re.split(r"(```[\w+-]*\n.*?```)", content, flags=re.S)
@@ -511,7 +555,41 @@ def display_message(content: str):
             st.markdown(part)
 
 
+def render_message(role, content, department=None):
+    is_user = role == "user"
+
+    avatar_svg = USER_AVATAR if is_user else AI_AVATAR
+    avatar_class = "user" if is_user else "ai"
+
+    avatar_col, message_col = st.columns(
+        [0.65, 9.35],
+        gap="small",
+        vertical_alignment="top",
+    )
+
+    with avatar_col:
+        st.markdown(
+            f"""
+            <div class="message-avatar {avatar_class}">
+                {avatar_svg}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with message_col:
+        with st.container(border=True):
+            if department and not is_user:
+                st.caption(
+                    DEPT_LABELS.get(department, department)
+                )
+
+            display_message(content)
+
+
+# =====================================================
 # SIDEBAR
+# =====================================================
 
 with st.sidebar:
 
@@ -606,7 +684,9 @@ with st.sidebar:
 current_agent = KEY_TO_AGENT[st.session_state.selected_agent]
 
 
+# =====================================================
 # ПРИВЕТСТВИЕ
+# =====================================================
 
 st.markdown(
     """
@@ -619,30 +699,21 @@ st.markdown(
 )
 
 
+# =====================================================
 # ИСТОРИЯ СООБЩЕНИЙ
+# =====================================================
 
 for message in st.session_state.messages:
-
-    avatar = (
-        ":material/person:"
-        if message["role"] == "user"
-        else ":material/smart_toy:"
+    render_message(
+        role=message["role"],
+        content=message["content"],
+        department=message.get("department"),
     )
 
-    with st.chat_message(message["role"], avatar=avatar):
 
-        if message.get("role") == "assistant" and message.get("department"):
-            st.caption(
-                DEPT_LABELS.get(
-                    message["department"],
-                    message["department"],
-                )
-            )
-
-        display_message(message["content"])
-
-
+# =====================================================
 # ПОЛЕ ВВОДА И ОТПРАВКА
+# =====================================================
 
 if prompt := st.chat_input(current_agent["placeholder"]):
 
@@ -653,26 +724,29 @@ if prompt := st.chat_input(current_agent["placeholder"]):
         status="ok",
     )
 
-    with st.chat_message("user", avatar=":material/person:"):
-        st.markdown(prompt)
+    render_message(
+        role="user",
+        content=prompt,
+    )
 
-    with st.chat_message("assistant", avatar=":material/smart_toy:"):
+    with st.spinner("Менеджер обрабатывает задачу..."):
 
-        with st.spinner("Менеджер обрабатывает задачу..."):
+        try:
+            import manager
 
-            try:
-                import manager
+            answer, department = manager.ask_manager_with_meta(
+                st.session_state.messages
+            )
 
-                answer, department = manager.ask_manager_with_meta(
-                    st.session_state.messages
-                )
+        except Exception as error:
+            answer = f"Ошибка: {type(error).__name__}: {error}"
+            department = "direct"
 
-            except Exception as error:
-                answer = f"Ошибка: {type(error).__name__}: {error}"
-                department = "direct"
-
-        st.caption(DEPT_LABELS.get(department, department))
-        display_message(answer)
+    render_message(
+        role="assistant",
+        content=answer,
+        department=department,
+    )
 
     import manager
 
