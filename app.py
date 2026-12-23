@@ -35,77 +35,68 @@ if "active_agents" not in st.session_state:
 
 st.markdown("""
 <style>
+
 .stApp {
-    background: #0B1020;
+    background: #0B1020 !important;
     color: #E5E7EB;
 }
+
 header[data-testid="stHeader"] {
-    background: transparent;
+    background: #0B1020;
 }
+
+[data-testid="stSidebar"] {
+    background: #10172A !important;
+    border-right: 1px solid #25304A;
+}
+
+[data-testid="stBottom"] {
+    background: #0B1020 !important;
+}
+
+[data-testid="stChatInput"] {
+    background: #151F35 !important;
+    border: 1px solid #35425D !important;
+    border-radius: 14px !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    background: transparent !important;
+    color: #F1F5F9 !important;
+    caret-color: #A855F7;
+}
+
+[data-testid="stChatInput"] textarea::placeholder {
+    color: #94A3B8 !important;
+}
+
+[data-testid="stChatMessage"] {
+    background: #151F35 !important;
+    border: 1px solid #293650 !important;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+[data-testid="stCodeBlock"] {
+    background: #111827 !important;
+    border: 1px solid #293650 !important;
+    border-radius: 12px;
+}
+
+[data-testid="stCodeBlock"] pre {
+    background: #111827 !important;
+    color: #E2E8F0 !important;
+}
+
+.stMarkdown, p, label {
+    color: #E2E8F0;
+}
+
 .block-container {
     max-width: 1250px;
     padding-top: 2rem;
 }
-[data-testid="stSidebar"] {
-    background: #10172A;
-    border-right: 1px solid #25304A;
-}
-[data-testid="stSidebar"] > div {
-    padding-top: 2rem;
-}
-.agent-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px;
-    margin: 8px 0;
-    background: #151F35;
-    border: 1px solid #293650;
-    border-radius: 12px;
-}
-.agent-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-.agent-dot.active {
-    box-shadow: 0 0 12px currentColor;
-}
-.agent-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #F1F5F9;
-}
-.agent-role {
-    font-size: 12px;
-    color: #94A3B8;
-    margin-top: 3px;
-}
-.welcome {
-    text-align: center;
-    padding: 100px 20px 70px;
-}
-.welcome h1 {
-    font-size: 42px;
-    color: #F8FAFC;
-    font-weight: 700;
-}
-.welcome p {
-    color: #94A3B8;
-    font-size: 16px;
-}
-.stChatMessage {
-    background: #151F35;
-    border: 1px solid #293650;
-    border-radius: 14px;
-}
-.stChatInput textarea {
-    background: #151F35;
-}
-div[data-testid="stChatInput"] {
-    border-color: #35425D;
-}
+
 </style>
 """, unsafe_allow_html=True)
 
