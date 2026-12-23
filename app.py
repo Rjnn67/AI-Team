@@ -110,19 +110,28 @@ for agent in AGENTS:
         {selected_css}
     }}
 
+    /* СВЕТЯЩАЯСЯ L-ОБРАЗНАЯ РАМКА */
+
     [class*="st-key-select_{key}"] button::before {{
         content: "";
         position: absolute;
-        top: -1px;
-        left: -1px;
+        top: 1px;
+        left: 1px;
         width: 34%;
         height: 48%;
         border-top: 2px solid {color};
         border-left: 2px solid {color};
-        border-top-left-radius: 12px;
+        border-top-left-radius: 11px;
+        box-shadow:
+            -2px -2px 5px {color}88,
+            0 0 9px {color}99,
+            inset 2px 2px 5px {color}22;
+        filter: drop-shadow(0 0 4px {color});
         pointer-events: none;
         z-index: 2;
     }}
+
+    /* СЕРЫЙ ИНДИКАТОР СТАТУСА */
 
     [class*="st-key-select_{key}"] button::after {{
         content: "";
@@ -140,13 +149,15 @@ for agent in AGENTS:
 
     [class*="st-key-select_{key}"] button:hover {{
         background-color: #202D45 !important;
-        border-color: #475569 !important;
+        border-color: {color}88 !important;
         filter: brightness(1.08);
     }}
 
     [class*="st-key-select_{key}"] button:focus {{
         outline: none !important;
-        box-shadow: 0 0 10px {color}44 !important;
+        box-shadow:
+            0 0 8px {color}66,
+            0 0 15px {color}33 !important;
     }}
     """
 
@@ -194,7 +205,7 @@ header[data-testid="stHeader"] {{
 }}
 
 
-/* ЛОГОТИП */
+/* ЛОГОТИП AI TEAM */
 
 .brand {{
     display: flex;
@@ -217,7 +228,9 @@ header[data-testid="stHeader"] {{
     background: linear-gradient(145deg, #A855F7, #6D28D9);
     border: 1px solid #C084FC;
     border-radius: 13px;
-    box-shadow: 0 0 16px #A855F744;
+    box-shadow:
+        0 0 10px #A855F766,
+        0 0 20px #A855F733;
     overflow: hidden;
 }}
 
@@ -228,7 +241,7 @@ header[data-testid="stHeader"] {{
 }}
 
 .brand-title {{
-    color: #F8FAFC;
+    color: #F8FAFC !important;
     font-size: 19px;
     font-weight: 800;
     letter-spacing: 1px;
@@ -313,13 +326,15 @@ header[data-testid="stHeader"] {{
 }}
 
 
-/* АВАТАРЫ */
+/* ЦВЕТНЫЕ АВАТАРЫ */
 
 [data-testid="stChatMessageAvatarUser"] {{
     background: linear-gradient(145deg, #EC4899, #9333EA) !important;
     border: 1px solid #F9A8D4 !important;
     border-radius: 11px !important;
-    box-shadow: 0 0 12px #EC489944 !important;
+    box-shadow:
+        0 0 8px #EC489966,
+        0 0 16px #EC489944 !important;
     overflow: hidden !important;
 }}
 
@@ -327,16 +342,27 @@ header[data-testid="stHeader"] {{
     background: linear-gradient(145deg, #A855F7, #4F46E5) !important;
     border: 1px solid #C084FC !important;
     border-radius: 11px !important;
-    box-shadow: 0 0 12px #A855F744 !important;
+    box-shadow:
+        0 0 8px #A855F766,
+        0 0 16px #A855F744 !important;
     overflow: hidden !important;
+}}
+
+/* ИКОНКИ ВНУТРИ АВАТАРОВ */
+
+[data-testid="stChatMessageAvatarUser"] *,
+[data-testid="stChatMessageAvatarAssistant"] * {{
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    opacity: 1 !important;
 }}
 
 [data-testid="stChatMessageAvatarUser"] svg,
 [data-testid="stChatMessageAvatarAssistant"] svg {{
     width: 24px !important;
     height: 24px !important;
-    fill: #FFFFFF !important;
-    color: #FFFFFF !important;
 }}
 
 
@@ -425,10 +451,12 @@ header[data-testid="stHeader"] {{
     transition: all .2s ease !important;
 }}
 
+/* ЗЕЛЁНЫЙ LED ПРИ ВВОДЕ ТЕКСТА */
+
 [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button {{
     background: #059669 !important;
-    color: white !important;
-    border-color: #34D399 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #34D399 !important;
     box-shadow:
         0 0 5px #10B981,
         0 0 12px #10B981,
@@ -437,6 +465,7 @@ header[data-testid="stHeader"] {{
 
 [data-testid="stChatInput"]:has(textarea:not(:placeholder-shown)) button:hover {{
     background: #047857 !important;
+    border-color: #6EE7B7 !important;
     box-shadow:
         0 0 7px #10B981,
         0 0 16px #10B981,
