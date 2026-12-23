@@ -162,7 +162,7 @@ for agent in AGENTS:
         {selected_css}
     }}
 
-    /* L-ОБРАЗНОЕ НЕОНОВОЕ СВЕЧЕНИЕ */
+        /* L-ОБРАЗНОЕ НЕОНОВОЕ СВЕЧЕНИЕ */
 
     [class*="st-key-select_{key}"] button::before {{
         content: "";
@@ -173,14 +173,17 @@ for agent in AGENTS:
         height: 48%;
         border-top: 2px solid {color};
         border-left: 2px solid {color};
+        border-right: none;
+        border-bottom: none;
         border-top-left-radius: 11px;
-        box-shadow:
-            0 0 5px {color},
-            0 0 10px {color},
-            inset 2px 2px 5px {color}44;
+        box-shadow: none !important;
+        filter:
+            drop-shadow(0 0 4px {color})
+            drop-shadow(0 0 9px {color});
         pointer-events: none;
         z-index: 5;
     }}
+
 
     /* СЕРЫЙ ИНДИКАТОР */
 
