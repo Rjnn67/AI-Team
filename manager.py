@@ -15,10 +15,6 @@ MAX_HISTORY = 6
 TIMEOUT = int(os.getenv("AI_TIMEOUT", "120"))
 MAX_RETRIES = int(os.getenv("AI_MAX_RETRIES", "2"))
 
-MODEL = str(
-    get_secret("GEMINI_MODEL") or "gemini-3.5-flash-lite"
-).removeprefix("gemini/")
-
 GREETINGS = {
     "привет", "hi", "hello", "йо", "ку",
     "здарова", "добрый день", "добрый вечер"
@@ -53,7 +49,10 @@ def get_secret(name: str) -> str | None:
         return str(value) if value else None
     except Exception:
         return None
-
+        
+MODEL = str(
+    get_secret("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+).removeprefix("gemini/")
 
 def is_error_message(text: str) -> bool:
     cleaned = (text or "").strip()
