@@ -29,11 +29,11 @@ def create_gemini_llm():
         )
 
     model = str(
-    get_gemini_secret("GEMINI_MODEL") or "gemini-3.5-flash-lite"
-)
+        get_gemini_secret("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+    )
 
-if not model.startswith("gemini/"):
-    model = f"gemini/{model}"
+    if not model.startswith("gemini/"):
+        model = f"gemini/{model}"
 
     return LLM(
         model=model,
