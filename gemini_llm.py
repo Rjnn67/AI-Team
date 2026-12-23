@@ -1,18 +1,45 @@
-﻿import os
-from dotenv import load_dotenv
+
+import os
+import streamlit as st
 from crewai import LLM
+from dotenv import load_dotenv
+
+
+def get_gemini_secret(name):
+    value = os.getenv(name)
+
+    if value:
+        return value
+
+    try:
+        value = st.secrets.get(name)
+        return str(value) if value else None
+    except Exception:
+        return None
+
 
 def create_gemini_llm():
     load_dotenv()
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY отсутствует в .env")
+    api_key = get_gemini_secret("GEMINI_API_KEY")
 
-    model = os.getenv("GEMINI_MODEL", "gemini/gemini-3.5-flash-lite")
+    if not api_key:
+        raise ValueError(
+            "GEMINI_API_KEY отсутствует в Streamlit Secrets."
+        )
+
+    model = os.getenv(
+        "GEMINI_MODEL",
+        "gemini/gemini-2.5-flash"
+    )
+
+    if not model.startswith("gemini/"):
+        model = f"gemini/{model}"
 
     return LLM(
         model=model,
         api_key=api_key,
-        temperature=0.2
+        temperature=0.2,
+        timeout=120,
+        max_retries=1,
     )
