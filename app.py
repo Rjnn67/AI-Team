@@ -33,7 +33,7 @@ AGENTS = [
         "color": "#10B981",
         "placeholder": "Опиши задачу дизайнеру...",
     },
-}
+]
 
 KEY_TO_AGENT = {a["key"]: a for a in AGENTS}
 
