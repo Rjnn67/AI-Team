@@ -486,39 +486,36 @@ header[data-testid="stHeader"] {{
 
 /* КНОПКА ОТПРАВКИ */
 
+[data-testid="stChatInput"] [data-testid="stBaseButton-element"],
 [data-testid="stChatInputSubmitButton"],
-button[data-testid="stChatInputSubmitButton"],
-[data-testid="stChatInput"] button[type="submit"],
-[data-testid="stChatInput"] button {{
-    background: #059669 !important;
+[data-testid="stChatInput"] button[type="submit"] {{
     background-color: #059669 !important;
+    background: #059669 !important;
     color: #FFFFFF !important;
-    border: 1px solid #34D399 !important;
-    border-radius: 9px !important;
-    box-shadow:
-        0 0 5px #10B981,
-        0 0 12px #10B981,
-        0 0 22px #10B98188 !important;
-    opacity: 1 !important;
-    transition: all .2s ease !important;
+    border: none !important;
+    border-radius: 12px !important;
+    outline: none !important;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.55) !important;
 }}
 
+[data-testid="stChatInput"] [data-testid="stBaseButton-element"] > div,
+[data-testid="stChatInputSubmitButton"] > div,
+[data-testid="stChatInput"] button[type="submit"] > div {{
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}}
+
+[data-testid="stChatInput"] [data-testid="stBaseButton-element"] svg,
 [data-testid="stChatInputSubmitButton"] svg,
-[data-testid="stChatInput"] button svg {{
+[data-testid="stChatInput"] button[type="submit"] svg {{
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-}}
-
-[data-testid="stChatInputSubmitButton"]:hover,
-[data-testid="stChatInput"] button:hover {{
-    background: #047857 !important;
-    background-color: #047857 !important;
-    border-color: #6EE7B7 !important;
-    box-shadow:
-        0 0 7px #10B981,
-        0 0 16px #10B981,
-        0 0 28px #10B981AA !important;
 }}
 
 
