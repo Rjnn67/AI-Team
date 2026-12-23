@@ -486,21 +486,43 @@ header[data-testid="stHeader"] {{
 
 /* КНОПКА ОТПРАВКИ */
 
-[data-testid="stBottom"] [data-testid="stChatInput"] button,
-[data-testid="stBottom"] [data-testid="stChatInputSubmitButton"] {{
-    background: #293650 !important;
-    background-color: #293650 !important;
-    color: #CBD5E1 !important;
-    border: 1px solid #35425D !important;
+/* КНОПКА ОТПРАВКИ */
+
+[data-testid="stChatInputSubmitButton"],
+button[data-testid="stChatInputSubmitButton"],
+[data-testid="stChatInput"] button[type="submit"],
+[data-testid="stChatInput"] button {{
+    background: #059669 !important;
+    background-color: #059669 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #34D399 !important;
     border-radius: 9px !important;
+    box-shadow:
+        0 0 5px #10B981,
+        0 0 12px #10B981,
+        0 0 22px #10B98188 !important;
+    opacity: 1 !important;
     transition: all .2s ease !important;
 }}
 
-[data-testid="stBottom"] [data-testid="stChatInput"] button svg,
-[data-testid="stBottom"] [data-testid="stChatInputSubmitButton"] svg {{
-    color: inherit !important;
-    fill: currentColor !important;
+[data-testid="stChatInputSubmitButton"] svg,
+[data-testid="stChatInput"] button svg {{
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
 }}
+
+[data-testid="stChatInputSubmitButton"]:hover,
+[data-testid="stChatInput"] button:hover {{
+    background: #047857 !important;
+    background-color: #047857 !important;
+    border-color: #6EE7B7 !important;
+    box-shadow:
+        0 0 7px #10B981,
+        0 0 16px #10B981,
+        0 0 28px #10B981AA !important;
+}}
+
 
 /* ЗЕЛЁНОЕ СВЕЧЕНИЕ КОГДА КНОПКА АКТИВНА ИЛИ ЕСТЬ ТЕКСТ */
 
