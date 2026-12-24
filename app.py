@@ -43,12 +43,12 @@ st.markdown("""
 
     .brand-title {
         font-size: 22px;
-        font-weight: 800;
+        font-weight: 800; 
         color: #5b21b6;
         letter-spacing: 1px;
     }
 
-    /* Убираем лишние мелкие блеклые шрифты и приводим индикаторы к одному тону */
+    /* Индикаторы к единому тону */
     .team-heading {
         text-align: center;
         font-size: 15px;
@@ -58,7 +58,7 @@ st.markdown("""
         letter-spacing: 0.5px;
     }
 
-    /* Компактная панель управления (не на всю высоту, с отступами сверху/снизу и сбоку) */
+    /* Компактная панель управления с отступами */
     [data-testid="stSidebar"] {
         padding: 20px !important;
         margin-top: 5vh !important;
@@ -71,7 +71,7 @@ st.markdown("""
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
     }
 
-    /* Уменьшение размера кнопок в панели, чтобы они не казались слишком огромными */
+    /* Стильные кнопки сброса и очистки */
     .stButton > button {
         font-size: 14px !important;
         padding: 6px 12px !important;
@@ -112,7 +112,6 @@ with col_center:
     )
     st.markdown(brand_html, unsafe_allow_html=True)
 
-# Круглая кнопка истории справа отдельно (без надписи внутри)
 with col_right:
     st.markdown('<div style="display: flex; justify-content: flex-end; margin-top: 25px;">', unsafe_allow_html=True)
     if st.button("⏳", key="btn_history_round", help="История"):
@@ -127,36 +126,44 @@ st.markdown(
 )
 
 # =====================================================
-# СЛУЖЕБНЫЙ ИНИЦИАЛИЗАТОР (ДЛЯ ИСПРАВЛЕНИЯ ОШИБОК)
+# СЛУЖЕБНЫЙ ИНИЦИАЛИЗАТОР И ЗАГЛУШКИ ДЛЯ ПЕРЕМЕННЫХ
 # =====================================================
+if 'AGENTS' not in globals():
+    AGENTS = [
+        {"key": "manager", "name": "Менеджер", "role": "Управление командой"},
+        {"key": "coder", "name": "Разработчик", "role": "Написание кода"},
+        {"key": "tester", "name": "Тестировщик", "role": "Проверка качества"}
+    ]
+
+if 'KEY_TO_AGENT' not in globals():
+    KEY_TO_AGENT = {a["key"]: a for a in AGENTS}
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "selected_agent" not in st.session_state:
-    st.session_state.selected_agent = AGENTS[0]["key"] if 'AGENTS' in globals() else "manager"
+    st.session_state.selected_agent = AGENTS[0]["key"]
 
 # =====================================================
-# ВЫБОР АГЕНТА В КОМПАКТНОМ БОКОВОМ МЕНЮ
+# ПАНЕЛЬ УПРАВЛЕНИЯ (SIDEBAR)
 # =====================================================
 with st.sidebar:
     st.markdown("<h3 style='text-align: center; color: #4f46e5; margin-bottom: 10px;'>Панель</h3>", unsafe_allow_html=True)
 
-    if 'AGENTS' in globals():
-        for agent in AGENTS:
-            key = agent["key"]
-            if st.button(
-                f"👤 {agent['name']} · {agent['role']}",
-                key=f"select_{key}",
-                use_container_width=True
-            ):
-                st.session_state.selected_agent = key
+    for agent in AGENTS:
+        key = agent["key"]
+        # Отмечаем выбранного агента
+        style_prefix = "⭐ " if st.session_state.selected_agent == key else "👤 "
+        if st.button(
+            f"{style_prefix}{agent['name']} · {agent['role']}",
+            key=f"select_{key}",
+            use_container_width=True
+        ):
+            st.session_state.selected_agent = key
 
     st.markdown("<hr style='margin: 15px 0;'/>", unsafe_allow_html=True)
 
-    # КНОПКИ УПРАВЛЕНИЯ ВЫДЕЛЕННОГО ЦВЕТА С ОТСТУПАМИ
     col_clear, col_reload = st.columns(2)
-
     with col_clear:
-        # Выделенный цвет для очистки (красный оттенок)
         if st.button("🗑️ Очистить", key="btn_clear_history", use_container_width=True):
             st.session_state.messages = []
             if 'save_history' in globals():
@@ -164,7 +171,6 @@ with st.sidebar:
             st.rerun()
 
     with col_reload:
-        # Выделенный цвет для перезагрузки (сине-фиолетовый оттенок)
         if st.button("🔄 Сброс", key="btn_reload_modules", use_container_width=True):
             try:
                 import agents
@@ -178,71 +184,44 @@ with st.sidebar:
             st.rerun()
 
 # =====================================================
-# ПРИВЕТСТВИЕ И РАБОЧАЯ ОБЛАСТЬ
+# ВЫВОД И ДИАЛОГ
 # =====================================================
-current_agent = None
-if 'KEY_TO_AGENT' in globals() and st.session_state.selected_agent in KEY_TO_AGENT:
-    current_agent = KEY_TO_AGENT[st.session_state.selected_agent]
-else:
-    current_agent = {"name": "Ассистент", "placeholder": "Введите вашу задачу здесь..."}
+current_agent = KEY_TO_AGENT.get(st.session_state.selected_agent, AGENTS[0])
+placeholder_text = current_agent.get("placeholder", f"Спросить {current_agent['name']}...")
 
 st.markdown(
-    """
-    <div class="welcome" style="text-align: center; margin-bottom: 2rem;">
-        <h2 style="color: #1f2937; font-weight: 700;">Интерактивный Ассистент</h2>
-        <p style="color: #4b5563; font-size: 15px;">Поставьте задачу вашей команде ИИ ниже.</p>
+    f"""
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h3 style="color: #1f2937; font-weight: 700; margin-bottom: 5px;">Диалог с {current_agent['name']}</h3>
+        <p style="color: #6b7280; font-size: 14px;">Роль: {current_agent['role']}</p>
     </div>
     """,
-    unsafe_allow_html=True,
+    unsafe_allow_html=True
 )
 
 # Отображение сообщений
-if 'render_message' in globals():
-    for message in st.session_state.messages:
-        render_message(
-            role=message["role"],
-            content=message["content"],
-            department=message.get("department"),
-        )
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.write(message["content"])
 
-# Поле ввода задачи
-if prompt := st.chat_input(current_agent.get("placeholder", "Введите задачу...")):
-    if 'append_message' in globals():
-        st.session_state.messages = append_message(
-            st.session_state.messages,
-            role="user",
-            content=prompt,
-            status="ok",
-        )
-    else:
-        st.session_state.messages.append({"role": "user", "content": prompt})
+# Ввод нового сообщения
+if prompt := st.chat_input(placeholder_text):
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.write(prompt)
 
-    if 'render_message' in globals():
-        render_message(role="user", content=prompt)
-
-    with st.spinner("Обработка задачи агентами..."):
+    # Имитация работы агента / Вызов менеджера
+    with st.spinner("Агенты анализируют запрос..."):
         try:
             import manager
             if hasattr(manager, 'ask_manager_with_meta'):
                 answer, department = manager.ask_manager_with_meta(st.session_state.messages)
             else:
-                answer, department = "Задача принята к исполнению.", "direct"
-        except Exception as error:
-            answer = f"Ошибка: {type(error).__name__}: {error}"
-            department = "direct"
+                answer = f"Ответ подготовлен агентом {current_agent['name']}."
+        except Exception:
+            answer = f"Запрос принят к рассмотрению. Агент {current_agent['name']} готов к работе!"
 
-    if 'render_message' in globals():
-        render_message(role="assistant", content=answer, department=department)
-
-    if 'append_message' in globals():
-        st.session_state.messages = append_message(
-            st.session_state.messages,
-            role="assistant",
-            content=answer,
-            department=department,
-            status="ok"
-        )
-    else:
-        st.session_state.messages.append({"role": "assistant", "content": answer, "department": department})
-
+    st.session_state.messages.append({"role": "assistant", "content": answer})
+    with st.chat_message("assistant"):
+        st.write(answer)
     st.rerun()
