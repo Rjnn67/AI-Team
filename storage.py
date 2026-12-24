@@ -1,4 +1,5 @@
-﻿import json
+
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,8 +17,10 @@ def load_history() -> list[dict]:
     try:
         with HISTORY_FILE.open("r", encoding="utf-8") as file:
             data = json.load(file)
+
         return data if isinstance(data, list) else []
-    except Exception:
+
+    except (json.JSONDecodeError, OSError):
         return []
 
 
@@ -29,21 +32,23 @@ def save_history(messages: list[dict]) -> None:
 
 
 def append_message(
-    messages: list[dict],
-    role: str,
-    content: str,
-    department: str | None = None,
-    status: str = "ok",
-) -> list[dict]:
+    messages,
+    role,
+    content,
+    department=None,
+    status="ok",
+):
     entry = {
         "role": role,
         "content": content,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": status,
     }
+
     if department:
         entry["department"] = department
 
     messages.append(entry)
     save_history(messages)
+
     return messages
