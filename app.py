@@ -63,8 +63,8 @@ if "last_department" not in st.session_state:
 sidebar_css = """
 section[data-testid="stSidebar"] {
     background: transparent !important;
-    min-width: 318px !important;
-    max-width: 318px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
     padding: 0 !important;
 }
 """
@@ -114,187 +114,187 @@ header[data-testid="stHeader"] {{ background: transparent !important; }}
 
 .main .block-container {{
     max-width: 1450px !important;
-    padding: 26px 48px 42px !important;
+    padding: 32px 48px 48px !important;
 }}
 
-/* Floating sidebar: visible breathing room on every side */
+/* Floating sidebar: space from edges, not full height */
 {sidebar_css}
 section[data-testid="stSidebar"] > div {{
     background: transparent !important;
 }}
 [data-testid="stSidebarContent"] {{
-    padding: 0 7px !important;
+    padding: 18px 12px !important;
 }}
 .st-key-sidebar_panel {{
-    width: calc(100% - 26px);
-    margin: 24px auto 24px !important;
-    padding: 19px 16px 16px !important;
+    width: calc(100% - 20px);
+    margin: 12px auto 12px !important;
+    padding: 16px 14px 14px !important;
     background:
       radial-gradient(circle at 12% 0%, rgba(91,143,205,.16), transparent 42%),
       linear-gradient(155deg, #172941 0%, #111e31 58%, #101a2a 100%) !important;
     border: 1px solid #344d6c !important;
-    border-radius: 22px !important;
-    box-shadow: 0 18px 42px rgba(0,0,0,.34),
+    border-radius: 20px !important;
+    box-shadow: 0 14px 36px rgba(0,0,0,.32),
                 inset 0 1px 0 rgba(255,255,255,.07) !important;
 }}
 .st-key-sidebar_panel [data-testid="stVerticalBlock"] {{
-    gap: .48rem !important;
+    gap: .42rem !important;
 }}
 
-/* Brand mark — custom abstract team symbol, no letterform */
+/* Brand mark */
 .brand-row {{
-    display:flex; align-items:center; justify-content:center; gap:11px;
-    margin: 1px 0 18px; padding: 1px 0 16px;
-    border-bottom: 1px solid rgba(128,157,193,.20);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    margin: 0 0 14px; padding: 0 0 12px;
+    border-bottom: 1px solid rgba(128,157,193,.18);
 }}
 .brand-mark {{
-    width:43px; height:43px; display:flex; align-items:center; justify-content:center;
-    border-radius:14px; overflow:hidden;
+    width:38px; height:38px; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; overflow:hidden;
     background:linear-gradient(145deg,#315b83 0%,#1c3452 55%,#17253a 100%);
     border:1px solid #6a9ac7;
-    box-shadow:0 7px 17px rgba(0,0,0,.28), 0 0 18px rgba(86,164,225,.18),
-               inset 0 1px 0 rgba(255,255,255,.22);
+    box-shadow:0 6px 14px rgba(0,0,0,.26), 0 0 14px rgba(86,164,225,.16),
+               inset 0 1px 0 rgba(255,255,255,.20);
 }}
-.brand-mark svg {{ width:29px; height:29px; display:block; }}
+.brand-mark svg {{ width:26px; height:26px; display:block; }}
 .brand-name {{
-    font-size:18px; font-weight:800; letter-spacing:1.1px;
+    font-size:16px; font-weight:800; letter-spacing:1px;
     color:#f0f6ff; text-transform:uppercase;
 }}
 
 /* Team heading */
 .team-heading {{
-    color:#dce9f8; font-size:13px; font-weight:750;
-    letter-spacing:.7px; text-transform:uppercase;
-    margin: 3px 2px 5px;
+    color:#dce9f8; font-size:12px; font-weight:700;
+    letter-spacing:.6px; text-transform:uppercase;
+    margin: 2px 2px 4px;
 }}
 
-/* Agent cards */
+/* Agent cards — slightly compact */
 .st-key-agent_manager, .st-key-agent_dev, .st-key-agent_design {{
-    margin: 3px 0 !important;
+    margin: 2px 0 !important;
 }}
 .st-key-agent_manager button,
 .st-key-agent_dev button,
 .st-key-agent_design button {{
-    width:100%; min-height:51px !important; height:auto !important;
+    width:100%; min-height:46px !important; height:auto !important;
     display:flex; justify-content:flex-start; text-align:left;
-    white-space:pre-line; line-height:1.32;
-    padding:9px 13px !important;
-    border-radius:13px !important;
+    white-space:pre-line; line-height:1.28;
+    padding:8px 12px !important;
+    border-radius:12px !important;
     color:#e9f2ff !important;
     background:linear-gradient(125deg,#1b2c43,#152237 68%,#132034) !important;
     border:1px solid #344963 !important;
-    box-shadow:0 3px 0 #080f1a, 0 6px 13px rgba(0,0,0,.20),
-               inset 0 1px 0 rgba(255,255,255,.055) !important;
-    font-size:13px !important; font-weight:650 !important;
+    box-shadow:0 3px 0 #080f1a, 0 5px 11px rgba(0,0,0,.18),
+               inset 0 1px 0 rgba(255,255,255,.05) !important;
+    font-size:12.5px !important; font-weight:650 !important;
     transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
 }}
 .st-key-agent_manager button:hover,
 .st-key-agent_dev button:hover,
 .st-key-agent_design button:hover {{
-    transform:translateY(-2px);
+    transform:translateY(-1px);
     border-color:#6ca8df !important;
-    box-shadow:0 5px 0 #080f1a, 0 10px 18px rgba(0,0,0,.25),
-               0 0 15px rgba(87,158,220,.13) !important;
+    box-shadow:0 4px 0 #080f1a, 0 8px 15px rgba(0,0,0,.22),
+               0 0 12px rgba(87,158,220,.12) !important;
 }}
 {selected_agent_css}
 
-/* Status — subtle, no decorative divider clutter */
+/* Status — единый спокойный оттенок, без лишнего шума */
 .team-status {{
-    display:flex; align-items:center; gap:9px;
-    margin: 10px 1px 5px; padding: 9px 3px 8px;
-    color:#c4d4e8; font-size:12px; font-weight:600;
+    display:flex; align-items:center; gap:8px;
+    margin: 8px 1px 4px; padding: 7px 2px 6px;
+    color:#a8bdd4; font-size:11.5px; font-weight:600;
 }}
-.heartbeat {{ width:43px; height:19px; flex:0 0 43px; overflow:visible; }}
+.heartbeat {{ width:38px; height:16px; flex:0 0 38px; overflow:visible; }}
 .heartbeat polyline {{
-    fill:none; stroke:#70c4ff; stroke-width:2.2; stroke-linecap:round;
+    fill:none; stroke:#6eb0d8; stroke-width:2; stroke-linecap:round;
     stroke-linejoin:round; stroke-dasharray:90;
     animation:pulseTrace 2s linear infinite;
-    filter:drop-shadow(0 0 4px rgba(112,196,255,.55));
+    filter:drop-shadow(0 0 3px rgba(110,176,216,.4));
 }}
 @keyframes pulseTrace {{
-    0% {{ stroke-dashoffset:90; opacity:.5; }}
-    45% {{ opacity:1; }}
-    100% {{ stroke-dashoffset:0; opacity:.7; }}
+    0% {{ stroke-dashoffset:90; opacity:.45; }}
+    45% {{ opacity:.9; }}
+    100% {{ stroke-dashoffset:0; opacity:.6; }}
 }}
-.team-dot {{ width:7px; height:7px; border-radius:50%; margin-left:auto; background:#64758d; }}
-.team-dot.ok {{ background:#63d5a6; box-shadow:0 0 9px rgba(99,213,166,.65); }}
+.team-dot {{ width:6px; height:6px; border-radius:50%; margin-left:auto; background:#5a6d82; }}
+.team-dot.ok {{ background:#5fc49a; box-shadow:0 0 7px rgba(95,196,154,.55); }}
 
-/* Compact action buttons with distinct accents */
+/* Action buttons — smaller, distinct accent colors */
 .st-key-reload_app button, .st-key-clear_history button {{
-    min-height:36px !important; height:36px !important;
-    width:38px !important; min-width:38px !important;
-    padding:0 !important; border-radius:12px !important;
-    font-size:18px !important; font-weight:700 !important;
+    min-height:32px !important; height:32px !important;
+    width:34px !important; min-width:34px !important;
+    padding:0 !important; border-radius:10px !important;
+    font-size:15px !important; font-weight:700 !important;
     transition:all .18s ease !important;
 }}
 .st-key-reload_app button {{
-    color:#8ed4ff !important;
-    background:linear-gradient(145deg,#1c5270,#15364f) !important;
-    border:1px solid #438bb0 !important;
-    box-shadow:0 3px 0 #0a1b29, 0 6px 12px rgba(0,0,0,.22) !important;
+    color:#7ec8f0 !important;
+    background:linear-gradient(145deg,#1a4a66,#14344c) !important;
+    border:1px solid #3a7a9e !important;
+    box-shadow:0 2px 0 #0a1b29, 0 4px 10px rgba(0,0,0,.2) !important;
 }}
 .st-key-clear_history button {{
-    color:#ffb0bd !important;
-    background:linear-gradient(145deg,#71394a,#482b3b) !important;
-    border:1px solid #a85c70 !important;
-    box-shadow:0 3px 0 #21121b, 0 6px 12px rgba(0,0,0,.22) !important;
+    color:#f0a0ad !important;
+    background:linear-gradient(145deg,#6a3444,#422836) !important;
+    border:1px solid #9a5568 !important;
+    box-shadow:0 2px 0 #21121b, 0 4px 10px rgba(0,0,0,.2) !important;
 }}
 .st-key-reload_app button:hover, .st-key-clear_history button:hover {{
-    transform:translateY(-2px); filter:brightness(1.12);
+    transform:translateY(-1px); filter:brightness(1.1);
 }}
 
-/* Centered page title and independent round history control */
-.top-row {{ min-height:56px; margin:0 0 20px; }}
+/* Centered title + independent round history button (right) */
+.top-row {{ min-height:48px; margin:0 0 24px; }}
 .main-brand {{
-    text-align:center; font-size:27px; line-height:1.25;
-    font-weight:820; letter-spacing:2.4px; color:#f0f6ff;
-    padding:8px 0 7px;
-    text-shadow:0 3px 22px rgba(96,164,226,.22);
+    text-align:center; font-size:26px; line-height:1.2;
+    font-weight:820; letter-spacing:2.2px; color:#f0f6ff;
+    padding:10px 0 8px;
+    text-shadow:0 3px 20px rgba(96,164,226,.2);
 }}
 .st-key-history_button button,
 .st-key-expand_sidebar button {{
-    width:39px !important; min-width:39px !important;
-    height:39px !important; min-height:39px !important;
+    width:34px !important; min-width:34px !important;
+    height:34px !important; min-height:34px !important;
     padding:0 !important; border-radius:50% !important;
-    color:#d7ebff !important; font-size:17px !important;
-    background:linear-gradient(145deg,#2a4968,#17283d 76%) !important;
-    border:1px solid #5c83a8 !important;
-    box-shadow:0 4px 0 #09121e, 0 7px 14px rgba(0,0,0,.26),
-               inset 0 1px 0 rgba(255,255,255,.17) !important;
+    color:#d0e6f8 !important; font-size:15px !important;
+    background:linear-gradient(145deg,#274460,#16263a 76%) !important;
+    border:1px solid #547a9c !important;
+    box-shadow:0 3px 0 #09121e, 0 5px 11px rgba(0,0,0,.24),
+               inset 0 1px 0 rgba(255,255,255,.14) !important;
 }}
 .st-key-history_button button:hover,
 .st-key-expand_sidebar button:hover {{
-    border-color:#9bcfff !important; transform:translateY(-2px);
-    box-shadow:0 5px 0 #09121e, 0 9px 17px rgba(0,0,0,.3),
-               0 0 15px rgba(96,174,237,.2) !important;
+    border-color:#8ec0ef !important; transform:translateY(-1px);
+    box-shadow:0 4px 0 #09121e, 0 7px 14px rgba(0,0,0,.28),
+               0 0 12px rgba(96,174,237,.18) !important;
 }}
 
-/* Empty state: understated, without a second logo or tiny tagline */
+/* Welcome — clean, one tone */
 .welcome {{
-    text-align:center; padding:76px 18px 64px; margin:0 auto 18px;
+    text-align:center; padding:72px 18px 60px; margin:0 auto 20px;
 }}
 .welcome h1 {{
-    color:#eaf3ff; font-size:28px; font-weight:700; letter-spacing:.2px;
+    color:#e8f1fc; font-size:26px; font-weight:700; letter-spacing:.15px;
     margin:0 0 8px;
 }}
-.welcome p {{ color:#9eb2ca; font-size:14px; margin:0; }}
+.welcome p {{ color:#94a9c2; font-size:13.5px; margin:0; }}
 
-/* Conversation surfaces: separate tones for user and AI */
+/* Conversation surfaces */
 [data-testid="stChatMessage"] {{
     background:linear-gradient(145deg,rgba(25,43,66,.92),rgba(16,29,46,.94)) !important;
-    border:1px solid #334c69 !important; border-radius:17px !important;
-    padding:14px 17px !important; margin:0 0 13px !important;
-    box-shadow:0 7px 19px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035) !important;
+    border:1px solid #334c69 !important; border-radius:16px !important;
+    padding:13px 16px !important; margin:0 0 12px !important;
+    box-shadow:0 6px 16px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.03) !important;
 }}
 [class*="st-key-message_user_"] {{
     background:linear-gradient(135deg,rgba(34,69,101,.94),rgba(22,43,67,.97)) !important;
-    border:1px solid #4b789f !important; border-radius:16px !important;
-    padding:12px 15px !important; box-shadow:0 7px 18px rgba(0,0,0,.18) !important;
+    border:1px solid #4b789f !important; border-radius:15px !important;
+    padding:11px 14px !important; box-shadow:0 6px 16px rgba(0,0,0,.16) !important;
 }}
 [class*="st-key-message_assistant_"] {{
     background:linear-gradient(135deg,rgba(26,39,59,.97),rgba(17,29,46,.98)) !important;
-    border:1px solid #344a64 !important; border-radius:16px !important;
-    padding:12px 15px !important; box-shadow:0 7px 18px rgba(0,0,0,.16) !important;
+    border:1px solid #344a64 !important; border-radius:15px !important;
+    padding:11px 14px !important; box-shadow:0 6px 16px rgba(0,0,0,.15) !important;
 }}
 [data-testid="stChatMessage"] p,
 [class*="st-key-message_user_"] p,
@@ -304,56 +304,56 @@ section[data-testid="stSidebar"] > div {{
     background:#0a1422 !important; color:#dcecff !important;
 }}
 [data-testid="stCodeBlock"] {{
-    border:1px solid #35516f !important; border-radius:12px !important;
+    border:1px solid #35516f !important; border-radius:11px !important;
 }}
 
-/* Composer */
+/* Composer — slightly smaller controls */
 .composer-help {{ color:#8fa8c4; font-size:12px; padding:0 4px 7px; }}
 .st-key-message_form {{
-    padding:7px 8px !important; border:1px solid #456789 !important;
-    border-radius:19px !important;
+    padding:6px 7px !important; border:1px solid #456789 !important;
+    border-radius:18px !important;
     background:linear-gradient(120deg,#1b304b,#14253b 62%,#17243a) !important;
-    box-shadow:0 6px 0 #09121d, 0 11px 25px rgba(0,0,0,.25),
-               inset 0 1px 0 rgba(255,255,255,.07) !important;
+    box-shadow:0 5px 0 #09121d, 0 9px 22px rgba(0,0,0,.23),
+               inset 0 1px 0 rgba(255,255,255,.06) !important;
 }}
 .st-key-message_form [data-testid="stTextInput"] input {{
-    min-height:40px; border:0 !important; outline:0 !important;
+    min-height:36px; border:0 !important; outline:0 !important;
     color:#f0f6ff !important; background:transparent !important;
-    box-shadow:none !important; font-size:14px !important;
+    box-shadow:none !important; font-size:13.5px !important;
 }}
 .st-key-message_form [data-testid="stTextInput"] input::placeholder {{ color:#9bb0c9 !important; }}
 .st-key-message_form [data-testid="stTextInput"] label {{ display:none !important; }}
 .st-key-message_form [data-testid="stFormSubmitButton"] button {{
-    width:39px !important; min-width:39px !important;
-    height:39px !important; min-height:39px !important;
+    width:34px !important; min-width:34px !important;
+    height:34px !important; min-height:34px !important;
     padding:0 !important; border-radius:50% !important;
-    color:#fff !important; font-size:21px !important;
-    border:1px solid #8cc7ff !important;
-    background:linear-gradient(145deg,#68b8f5,#27618f) !important;
-    box-shadow:0 4px 0 #102b49, 0 7px 13px rgba(0,0,0,.3),
-               inset 0 1px 0 rgba(255,255,255,.24) !important;
+    color:#fff !important; font-size:18px !important;
+    border:1px solid #7ebaf0 !important;
+    background:linear-gradient(145deg,#5aade8,#245a86) !important;
+    box-shadow:0 3px 0 #102b49, 0 5px 11px rgba(0,0,0,.28),
+               inset 0 1px 0 rgba(255,255,255,.22) !important;
 }}
 .st-key-add_files_popover button {{
-    width:39px !important; min-width:39px !important;
-    height:39px !important; min-height:39px !important;
+    width:34px !important; min-width:34px !important;
+    height:34px !important; min-height:34px !important;
     padding:0 !important; border-radius:50% !important;
-    color:#d9efff !important; font-size:21px !important;
-    background:linear-gradient(145deg,#28516d,#172c43) !important;
-    border:1px solid #5a8cab !important;
-    box-shadow:0 4px 0 #09121d, 0 7px 13px rgba(0,0,0,.25) !important;
+    color:#d0e8f8 !important; font-size:18px !important;
+    background:linear-gradient(145deg,#244c66,#152a40) !important;
+    border:1px solid #5284a2 !important;
+    box-shadow:0 3px 0 #09121d, 0 5px 11px rgba(0,0,0,.22) !important;
 }}
 [data-testid="stPopoverBody"] {{
     background:#142238 !important; border:1px solid #3b5878 !important;
-    border-radius:15px !important;
+    border-radius:14px !important;
 }}
 .stCaption {{ color:#9aadc5 !important; }}
 .stButton > button:focus {{ outline:none !important; }}
 
 @media (max-width: 900px) {{
-    .main .block-container {{ padding:18px 16px 26px !important; }}
-    section[data-testid="stSidebar"] {{ min-width:285px !important; max-width:285px !important; }}
+    .main .block-container {{ padding:20px 16px 28px !important; }}
+    section[data-testid="stSidebar"] {{ min-width:270px !important; max-width:270px !important; }}
     .welcome {{ padding:48px 10px 40px; }}
-    .welcome h1 {{ font-size:23px; }}
+    .welcome h1 {{ font-size:22px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -476,7 +476,7 @@ if not st.session_state.sidebar_collapsed:
                     except Exception as error:
                         st.error(f"Ошибка перезагрузки: {type(error).__name__}: {error}")
             with clear_col:
-                if st.button("⌫", key="clear_history", help="Очистить переписку", use_container_width=True):
+                if st.button("✕", key="clear_history", help="Очистить переписку", use_container_width=True):
                     st.session_state.messages = []
                     save_history([])
                     st.rerun()
@@ -489,7 +489,7 @@ else:
 # MAIN HEADER: CENTERED TITLE + SEPARATE ROUND HISTORY BUTTON
 # ============================================================
 if st.session_state.sidebar_collapsed:
-    expand_col, title_col, history_col = st.columns([0.8, 5, 0.8], vertical_alignment="center")
+    expand_col, title_col, history_col = st.columns([0.7, 5.5, 0.7], vertical_alignment="center")
     with expand_col:
         if st.button("›", key="expand_sidebar", help="Развернуть панель"):
             st.session_state.sidebar_collapsed = False
@@ -525,7 +525,6 @@ current_agent = KEY_TO_AGENT.get(
 if not st.session_state.messages:
     st.markdown(
         '<div class="welcome">'
-        
         '<h1>Привет! Твоя AI команда готова помочь</h1>'
         '<p>Поставь задачу менеджеру, программисту или дизайнеру.</p>'
         '</div>',
@@ -533,7 +532,7 @@ if not st.session_state.messages:
     )
 else:
     st.markdown(
-        f'<div style="text-align:center;margin:12px 0 22px;color:#9eafc7;font-size:13px;">Диалог: {current_agent["name"]}</div>',
+        f'<div style="text-align:center;margin:14px 0 24px;color:#94a9c2;font-size:12.5px;">Диалог: {current_agent["name"]}</div>',
         unsafe_allow_html=True,
     )
 
@@ -559,7 +558,7 @@ for message_index, message in enumerate(st.session_state.messages):
 # ============================================================
 # COMPOSER: SEPARATE ROUND +, ROUNDED FIELD, 3D SEND ARROW
 # ============================================================
-plus_col, composer_col = st.columns([0.65, 9.35], vertical_alignment="bottom")
+plus_col, composer_col = st.columns([0.55, 9.45], vertical_alignment="bottom")
 with plus_col:
     with st.popover("＋", key="add_files_popover", help="Добавить файл"):
         uploaded_files = st.file_uploader(
@@ -573,7 +572,7 @@ with plus_col:
 
 with composer_col:
     with st.form("message_form", clear_on_submit=True, border=False):
-        input_col, send_col = st.columns([9, 0.65], vertical_alignment="center")
+        input_col, send_col = st.columns([9.2, 0.55], vertical_alignment="center")
         with input_col:
             prompt = st.text_input(
                 "Сообщение",
