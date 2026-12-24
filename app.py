@@ -14,7 +14,7 @@ st.markdown("""
         max-width: 1100px;
         margin: 0 auto;
     }
-    
+
     /* AI TEAM в закругленной ячейке по центру */
     .brand-container-wrapper {
         display: flex;
@@ -22,7 +22,7 @@ st.markdown("""
         margin-top: 1.5rem;
         margin-bottom: 2rem;
     }
-    
+
     .brand {
         display: inline-flex;
         align-items: center;
@@ -33,7 +33,7 @@ st.markdown("""
         padding: 12px 28px;
         box-shadow: 0 4px 15px rgba(109, 40, 217, 0.08);
     }
-    
+
     .brand-icon {
         width: 36px;
         height: 36px;
@@ -41,14 +41,14 @@ st.markdown("""
         display: flex;
         align-items: center;
     }
-    
+
     .brand-title {
         font-size: 22px;
         font-weight: 800;
         color: #5b21b6;
         letter-spacing: 1px;
     }
-    
+
     /* Убираем лишние мелкие блеклые шрифты и приводим индикаторы к одному тону */
     .team-heading {
         text-align: center;
@@ -58,7 +58,7 @@ st.markdown("""
         font-weight: 600;
         letter-spacing: 0.5px;
     }
-    
+
     /* Компактная панель управления (не на всю высоту, с отступами сверху/снизу и сбоку) */
     [data-testid="stSidebar"] {
         padding: 20px !important;
@@ -68,10 +68,10 @@ st.markdown("""
         border-radius: 24px !important;
         border: 1px solid #e5e7eb !important;
         background-color: #fafafa !important;
-        max-height: 80vh !important; 
+        max-height: 80vh !important;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
     }
-    
+
     /* Уменьшение размера кнопок в панели, чтобы они не казались слишком огромными */
     .stButton > button {
         font-size: 14px !important;
@@ -140,7 +140,7 @@ if "selected_agent" not in st.session_state:
 # =====================================================
 with st.sidebar:
     st.markdown("<h3 style='text-align: center; color: #4f46e5; margin-bottom: 10px;'>Панель</h3>", unsafe_allow_html=True)
-    
+
     if 'AGENTS' in globals():
         for agent in AGENTS:
             key = agent["key"]
@@ -155,7 +155,7 @@ with st.sidebar:
 
     # КНОПКИ УПРАВЛЕНИЯ ВЫДЕЛЕННОГО ЦВЕТА С ОТСТУПАМИ
     col_clear, col_reload = st.columns(2)
-    
+
     with col_clear:
         # Выделенный цвет для очистки (красный оттенок)
         if st.button("🗑️ Очистить", key="btn_clear_history", use_container_width=True):
@@ -163,7 +163,7 @@ with st.sidebar:
             if 'save_history' in globals():
                 save_history([])
             st.rerun()
-            
+
     with col_reload:
         # Выделенный цвет для перезагрузки (сине-фиолетовый оттенок)
         if st.button("🔄 Сброс", key="btn_reload_modules", use_container_width=True):
@@ -245,5 +245,5 @@ if prompt := st.chat_input(current_agent.get("placeholder", "Введите за
         )
     else:
         st.session_state.messages.append({"role": "assistant", "content": answer, "department": department})
-        
+
     st.rerun()
