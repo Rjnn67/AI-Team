@@ -57,23 +57,26 @@ if "last_department" not in st.session_state:
 
 
 # ============================================================
-# CSS — только оформление, без вмешательства в логику агентов
+# CSS — оформление интерфейса. Логика приложения ниже не меняется.
 # ============================================================
 sidebar_css = """
 section[data-testid="stSidebar"] {
-    min-width: 318px !important;
-    max-width: 318px !important;
+    width: 306px !important;
+    min-width: 306px !important;
+    max-width: 306px !important;
     background: transparent !important;
 }
 """
 if st.session_state.sidebar_collapsed:
-    sidebar_css = "section[data-testid=\"stSidebar\"] { display:none !important; }"
+    sidebar_css = 'section[data-testid="stSidebar"] { display: none !important; }'
+
+composer_left = "50%" if st.session_state.sidebar_collapsed else "calc(50% + 153px)"
 
 selected_agent_css = f"""
 .st-key-agent_{st.session_state.selected_agent} button {{
-    background: linear-gradient(112deg, #315c83 0%, #244765 52%, #253b5a 100%) !important;
-    border-color: #83c9f5 !important;
-    box-shadow: 0 0 0 1px rgba(131,201,245,.24), 0 8px 22px rgba(37,132,184,.22), inset 0 1px 0 rgba(255,255,255,.16) !important;
+    background: linear-gradient(115deg, #315c83 0%, #244766 55%, #263b59 100%) !important;
+    border-color: #83cafa !important;
+    box-shadow: 0 0 0 1px rgba(131,202,250,.22), 0 7px 18px rgba(42,135,187,.20), inset 0 1px 0 rgba(255,255,255,.15) !important;
 }}
 """
 
@@ -81,217 +84,235 @@ st.markdown(
 f"""
 <style>
 :root {{
-  --bg: #0b111d;
   --text: #edf4ff;
-  --muted: #a6b6ca;
-  --blue: #79c7f5;
-  --teal: #72d7c5;
-  --violet: #b5a3ff;
-  --coral: #ff8e9f;
+  --muted: #aabbd0;
+  --blue: #83cafa;
+  --teal: #73d8c7;
+  --violet: #b6a3ff;
+  --coral: #ff91a4;
 }}
 
+/* BACKGROUND: distinct but restrained cool tones */
 .stApp {{
   background:
-    radial-gradient(ellipse at 52% 4%, rgba(54,129,179,.30) 0%, transparent 35%),
-    radial-gradient(ellipse at 88% 35%, rgba(119,91,180,.19) 0%, transparent 32%),
-    radial-gradient(ellipse at 12% 82%, rgba(42,150,143,.18) 0%, transparent 31%),
-    linear-gradient(125deg, #0a111b 0%, #132338 48%, #101a2a 100%) !important;
-  color:var(--text) !important;
+    radial-gradient(ellipse at 55% 2%, rgba(43,116,167,.24) 0%, transparent 36%),
+    radial-gradient(ellipse at 91% 68%, rgba(113,83,165,.15) 0%, transparent 30%),
+    radial-gradient(ellipse at 8% 82%, rgba(34,129,123,.12) 0%, transparent 29%),
+    linear-gradient(130deg, #0a111c 0%, #111e2e 48%, #0c1624 100%) !important;
+  color: var(--text) !important;
 }}
-html, body, [class*="css"] {{ color:var(--text); }}
-header[data-testid="stHeader"] {{ background:transparent !important; }}
-[data-testid="stToolbar"] {{ right:1.1rem; }}
+html, body, [class*="css"] {{ color: var(--text); }}
+header[data-testid="stHeader"] {{ background: transparent !important; }}
+[data-testid="stToolbar"] {{ right: 1rem; }}
 
+/* Real gap between sidebar and the working area */
 .main .block-container {{
-  max-width: 1460px !important;
-  padding: 34px 72px 44px !important;
+  width: 100% !important;
+  max-width: 1420px !important;
+  padding: 28px 58px 150px 66px !important;
 }}
 
-/* Sidebar is a compact floating card, not a full-height rail. */
 {sidebar_css}
 section[data-testid="stSidebar"] > div:first-child {{
-  background:transparent !important;
-  padding:30px 14px !important;
+  background: transparent !important;
+  padding: 22px 13px !important;
 }}
-[data-testid="stSidebarContent"] {{
-  height:calc(100vh - 60px) !important;
-  min-height:0 !important;
-  max-height:calc(100vh - 60px) !important;
-  display:flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-  overflow:visible !important;
-  background:transparent !important;
-  padding:0 !important;
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
+  min-height: calc(100vh - 44px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  background: transparent !important;
 }}
 .st-key-sidebar_panel {{
-  width:calc(100% - 26px) !important;
-  max-width:266px !important;
-  max-height:calc(100vh - 100px) !important;
-  overflow-y:auto !important;
-  box-sizing:border-box !important;
-  margin:0 auto !important;
-  padding:16px 13px 13px !important;
-  border:1px solid rgba(117,155,194,.42) !important;
-  border-radius:21px !important;
+  width: calc(100% - 12px) !important;
+  max-width: 270px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: calc(100vh - 76px) !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+  margin: auto !important;
+  padding: 15px 13px 13px !important;
+  border: 1px solid rgba(122,164,201,.38) !important;
+  border-radius: 20px !important;
   background:
-    radial-gradient(circle at 10% 0%, rgba(105,190,216,.22), transparent 39%),
-    radial-gradient(circle at 95% 100%, rgba(144,116,205,.13), transparent 40%),
-    linear-gradient(155deg, #1c3149 0%, #16283d 52%, #111e30 100%) !important;
-  box-shadow:0 20px 44px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.09) !important;
+    radial-gradient(circle at 12% 0%, rgba(79,157,192,.17), transparent 43%),
+    radial-gradient(circle at 96% 100%, rgba(130,104,184,.12), transparent 38%),
+    linear-gradient(155deg, #1a2d43 0%, #15263a 56%, #111f30 100%) !important;
+  box-shadow: 0 16px 34px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.07) !important;
 }}
-.st-key-sidebar_panel [data-testid="stVerticalBlock"] {{ gap:.42rem !important; }}
-.st-key-sidebar_panel hr {{ border-color:rgba(145,174,205,.18) !important; }}
+.st-key-sidebar_panel [data-testid="stVerticalBlock"] {{ gap: .34rem !important; }}
+.st-key-sidebar_panel hr {{ display: none !important; }}
 
-/* Abstract team mark: four connected specialists, no letter badge. */
+/* Abstract connected-nodes emblem, not a GTA-style letter or robot */
 .brand-mark {{
-  width:46px; height:46px; display:flex; align-items:center; justify-content:center;
-  border-radius:15px; flex:0 0 46px;
-  background:linear-gradient(145deg,#315d82 0%,#203c5b 58%,#182a42 100%);
-  border:1px solid rgba(151,205,239,.72);
-  box-shadow:0 8px 20px rgba(0,0,0,.28), 0 0 22px rgba(90,170,220,.18), inset 0 1px 0 rgba(255,255,255,.2);
+  width: 43px; height: 43px; display: flex; align-items: center; justify-content: center;
+  flex: 0 0 43px; border-radius: 13px;
+  background: linear-gradient(145deg, #315b7a 0%, #24415e 60%, #1c3048 100%);
+  border: 1px solid rgba(143,204,231,.68);
+  box-shadow: 0 6px 15px rgba(0,0,0,.24), 0 0 15px rgba(88,173,205,.14), inset 0 1px 0 rgba(255,255,255,.17);
 }}
-.brand-mark svg {{ width:29px; height:29px; display:block; }}
-.brand-name {{ color:#f2f7ff; font-size:17px; font-weight:800; letter-spacing:1.2px; }}
+.brand-mark svg {{ width: 28px; height: 28px; display: block; }}
+.brand-name {{ color: #f1f6ff; font-size: 16px; font-weight: 800; letter-spacing: 1.05px; }}
+.st-key-collapse_sidebar {{ display: flex !important; justify-content: flex-end !important; }}
 .st-key-collapse_sidebar button {{
-  width:32px !important; min-width:32px !important; height:32px !important; min-height:32px !important;
-  padding:0 !important; border-radius:50% !important; color:#b9d9f2 !important;
-  background:rgba(111,157,198,.13) !important; border:1px solid rgba(139,178,213,.28) !important;
+  width: 29px !important; min-width: 29px !important; height: 29px !important; min-height: 29px !important;
+  padding: 0 !important; border-radius: 50% !important; color: #c7e4f5 !important;
+  background: rgba(105,157,190,.14) !important; border: 1px solid rgba(139,190,218,.3) !important;
+}}
+.team-heading {{
+  color: #d6e6f5; font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
+  text-transform: uppercase; margin: 5px 3px 3px;
 }}
 
-.team-heading {{
-  color:#c6d8ec; font-size:11px; font-weight:800; letter-spacing:1.35px;
-  text-transform:uppercase; margin:8px 3px 3px;
-}}
-.st-key-agent_manager, .st-key-agent_dev, .st-key-agent_design {{ margin:2px 0 !important; }}
+/* Agent controls: compact and distinct from the background */
+.st-key-agent_manager, .st-key-agent_dev, .st-key-agent_design {{ margin: 1px 0 !important; }}
 .st-key-agent_manager button, .st-key-agent_dev button, .st-key-agent_design button {{
-  width:100% !important; min-height:43px !important; height:auto !important;
-  display:flex !important; justify-content:flex-start !important; text-align:left !important;
-  white-space:pre-line !important; line-height:1.27 !important;
-  padding:7px 11px !important; border-radius:12px !important;
-  color:#eaf3ff !important;
-  background:linear-gradient(112deg,#263a53 0%,#1d3048 58%,#192b41 100%) !important;
-  border:1px solid #405a77 !important;
-  box-shadow:0 4px 0 #0b1420, 0 7px 15px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.07) !important;
-  font-size:13px !important; font-weight:650 !important;
-  transition:all .18s ease !important;
+  width: 100% !important; min-height: 42px !important; height: auto !important;
+  display: flex !important; justify-content: flex-start !important; text-align: left !important;
+  white-space: pre-line !important; line-height: 1.25 !important;
+  padding: 7px 10px !important; border-radius: 11px !important;
+  color: #edf5ff !important;
+  background: linear-gradient(112deg, #253c57 0%, #1e324a 60%, #1a2b41 100%) !important;
+  border: 1px solid #405d79 !important;
+  box-shadow: 0 3px 0 #0a1420, 0 5px 11px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  font-size: 12.5px !important; font-weight: 650 !important;
+  transition: transform .16s ease, border-color .16s ease, filter .16s ease !important;
 }}
 .st-key-agent_manager button:hover, .st-key-agent_dev button:hover, .st-key-agent_design button:hover {{
-  transform:translateY(-2px); border-color:#80c4ed !important;
-  filter:brightness(1.13); box-shadow:0 5px 0 #0b1420, 0 10px 19px rgba(0,0,0,.25), 0 0 16px rgba(105,190,235,.16) !important;
+  transform: translateY(-1px); border-color: #83cafa !important; filter: brightness(1.1);
 }}
 {selected_agent_css}
 
-.team-status {{ display:flex; align-items:center; gap:9px; margin:7px 2px 5px; padding:7px 2px; color:#c3d6e9; font-size:12px; font-weight:650; }}
-.heartbeat {{ width:42px; height:18px; flex:0 0 42px; overflow:visible; }}
-.heartbeat polyline {{ fill:none; stroke:#77d4ec; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:90; animation:pulseTrace 2s linear infinite; filter:drop-shadow(0 0 4px rgba(119,212,236,.6)); }}
+/* Indicator line uses teal; selection remains blue */
+.team-status {{ display: flex; align-items: center; gap: 8px; margin: 6px 2px 4px; padding: 5px 2px; color: #c7d9e9; font-size: 11.5px; font-weight: 650; }}
+.heartbeat {{ width: 38px; height: 16px; flex: 0 0 38px; overflow: visible; }}
+.heartbeat polyline {{ fill: none; stroke: #72d8c7; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 90; animation: pulseTrace 2s linear infinite; filter: drop-shadow(0 0 3px rgba(114,216,199,.46)); }}
 @keyframes pulseTrace {{ 0% {{stroke-dashoffset:90;opacity:.5;}} 45% {{opacity:1;}} 100% {{stroke-dashoffset:0;opacity:.75;}} }}
-.team-dot {{ width:7px; height:7px; border-radius:50%; margin-left:auto; background:#71849a; }}
-.team-dot.ok {{ background:#72d7aa; box-shadow:0 0 9px rgba(114,215,170,.7); }}
+.team-dot {{ width: 7px; height: 7px; border-radius: 50%; margin-left: auto; background: #7d90a5; }}
+.team-dot.ok {{ background: #77d6a9; box-shadow: 0 0 8px rgba(119,214,169,.55); }}
 
-/* Small but clearly accented utility controls. */
-.st-key-reload_app, .st-key-clear_history {{ display:flex !important; justify-content:center !important; }}
+/* Small accent utility buttons */
+.st-key-reload_app, .st-key-clear_history {{ display: flex !important; justify-content: center !important; }}
 .st-key-reload_app button, .st-key-clear_history button {{
-  width:35px !important; min-width:35px !important; height:33px !important; min-height:33px !important;
-  padding:0 !important; border-radius:10px !important; font-size:16px !important; font-weight:750 !important;
-  transition:all .18s ease !important;
+  width: 34px !important; min-width: 34px !important; height: 32px !important; min-height: 32px !important;
+  padding: 0 !important; border-radius: 9px !important; font-size: 16px !important; font-weight: 750 !important;
+  transition: transform .16s ease, filter .16s ease !important;
 }}
-.st-key-reload_app button {{ color:#a9e5ff !important; background:linear-gradient(145deg,#236b89,#17445e) !important; border:1px solid #54a9c8 !important; box-shadow:0 4px 0 #0d2637,0 7px 13px rgba(0,0,0,.24) !important; }}
-.st-key-clear_history button {{ color:#ffd0d7 !important; background:linear-gradient(145deg,#984b61,#67384e) !important; border:1px solid #d17a8e !important; box-shadow:0 4px 0 #321b29,0 7px 13px rgba(0,0,0,.24) !important; }}
-.st-key-reload_app button:hover, .st-key-clear_history button:hover {{ transform:translateY(-2px); filter:brightness(1.15); }}
+.st-key-reload_app button {{ color: #b9edff !important; background: linear-gradient(145deg,#267b94,#194b64) !important; border: 1px solid #5cb5cb !important; box-shadow: 0 3px 0 #0c2633, 0 5px 10px rgba(0,0,0,.22) !important; }}
+.st-key-clear_history button {{ color: #ffd8df !important; background: linear-gradient(145deg,#984d64,#65364c) !important; border: 1px solid #d17d91 !important; box-shadow: 0 3px 0 #321b29, 0 5px 10px rgba(0,0,0,.22) !important; }}
+.st-key-reload_app button:hover, .st-key-clear_history button:hover {{ transform: translateY(-1px); filter: brightness(1.12); }}
 
-/* Header title is centered in the page; history remains a separate round control. */
+/* Centered AI TEAM title. History is a separate fixed circular button. */
 .main-brand {{
-  display:block;
-  width:100%;
-  text-align:center;
-  color:#f1f6ff;
-  font-size:28px;
-  line-height:1.2;
-  font-weight:850;
-  letter-spacing:2.7px;
-  padding:10px 0 8px;
-  margin:0 0 34px;
-  text-shadow:0 4px 24px rgba(102,177,231,.28);
+  display: block; width: 100%; text-align: center;
+  color: #f2f7ff; font-size: 27px; line-height: 1.2; font-weight: 850;
+  letter-spacing: 2.4px; padding: 8px 0 9px; margin: 0 auto 31px;
+  text-shadow: 0 3px 19px rgba(104,174,220,.2);
 }}
 .st-key-history_button {{
-  position:fixed !important;
-  top:22px !important;
-  right:28px !important;
-  z-index:1005 !important;
-  width:35px !important;
-  margin:0 !important;
+  position: fixed !important; top: 62px !important; right: 24px !important;
+  z-index: 1005 !important; width: 38px !important; height: 38px !important;
+  margin: 0 !important; display: flex !important; justify-content: center !important;
 }}
-.st-key-expand_sidebar {{
-  position:fixed !important;
-  top:22px !important;
-  left:18px !important;
-  z-index:1005 !important;
-  width:35px !important;
-  margin:0 !important;
+.st-key-history_button > div {{ width: 38px !important; }}
+.st-key-history_button button {{
+  width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important;
+  padding: 0 !important; border-radius: 50% !important; color: #e6f4ff !important; font-size: 16px !important;
+  background: linear-gradient(145deg,#3a7192,#234560 75%) !important;
+  border: 1px solid #83b8d6 !important;
+  box-shadow: 0 3px 0 #0b1723, 0 6px 12px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.18) !important;
 }}
-.st-key-history_button button, .st-key-expand_sidebar button {{
-  width:35px !important; min-width:35px !important; height:35px !important; min-height:35px !important;
-  padding:0 !important; border-radius:50% !important; color:#e0f1ff !important; font-size:16px !important;
-  background:linear-gradient(145deg,#37658a,#203d5c 72%) !important;
-  border:1px solid #76a8cc !important;
-  box-shadow:0 4px 0 #0b1725,0 8px 16px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.2) !important;
+.st-key-history_button button:hover {{ transform: translateY(-1px); filter: brightness(1.12); }}
+.st-key-history_panel {{
+  position: fixed !important; top: 106px !important; right: 24px !important;
+  z-index: 1004 !important; width: min(340px, calc(100vw - 36px)) !important;
+  max-height: 65vh !important; overflow-y: auto !important;
+  padding: 14px 15px !important; border-radius: 15px !important;
+  border: 1px solid #486783 !important;
+  background: linear-gradient(150deg,#1b3048,#122236) !important;
+  box-shadow: 0 15px 38px rgba(0,0,0,.4) !important;
 }}
-.st-key-history_button button:hover, .st-key-expand_sidebar button:hover {{ transform:translateY(-2px); filter:brightness(1.15); }}
 
-.welcome {{ text-align:center; padding:42px 18px 34px; margin:0 auto 18px; }}
-.welcome h1 {{ color:#f0f6ff; font-size:29px; font-weight:750; margin:0 0 9px; letter-spacing:.1px; }}
+/* Welcome: keep the main heading, remove the small secondary line */
+.welcome {{ text-align: center; padding: 67px 18px 50px; margin: 0 auto 18px; }}
+.welcome h1 {{ color: #f0f6ff; font-size: 31px; font-weight: 750; margin: 0; letter-spacing: .1px; }}
+.welcome p {{ display: none !important; }}
 
-/* User and assistant messages have different surfaces, not one flat shade. */
+/* Message cards retain their existing content and behavior */
 [data-testid="stChatMessage"] {{
-  background:linear-gradient(145deg,rgba(30,49,72,.96),rgba(19,34,52,.98)) !important;
-  border:1px solid #405b78 !important; border-radius:17px !important;
-  padding:14px 17px !important; margin:0 0 13px !important;
-  box-shadow:0 8px 20px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.045) !important;
+  background: linear-gradient(145deg,rgba(30,50,73,.97),rgba(18,33,51,.98)) !important;
+  border: 1px solid #405d79 !important; border-radius: 16px !important;
+  padding: 13px 16px !important; margin: 0 0 12px !important;
+  box-shadow: 0 7px 17px rgba(0,0,0,.17), inset 0 1px 0 rgba(255,255,255,.04) !important;
 }}
 [class*="st-key-message_user_"] {{
-  background:linear-gradient(135deg,rgba(37,75,107,.98),rgba(27,52,78,.98)) !important;
-  border:1px solid #5685ad !important; border-radius:16px !important;
-  padding:12px 15px !important; box-shadow:0 8px 19px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06) !important;
+  background: linear-gradient(135deg,rgba(35,75,107,.96),rgba(25,49,74,.98)) !important;
+  border: 1px solid #507fa5 !important; border-radius: 15px !important;
+  padding: 11px 14px !important; box-shadow: 0 6px 16px rgba(0,0,0,.17) !important;
 }}
 [class*="st-key-message_assistant_"] {{
-  background:linear-gradient(135deg,rgba(29,46,67,.98),rgba(19,33,51,.99)) !important;
-  border:1px solid #405a76 !important; border-radius:16px !important;
-  padding:12px 15px !important; box-shadow:0 8px 19px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.04) !important;
+  background: linear-gradient(135deg,rgba(29,48,70,.98),rgba(18,32,49,.99)) !important;
+  border: 1px solid #405b77 !important; border-radius: 15px !important;
+  padding: 11px 14px !important; box-shadow: 0 6px 16px rgba(0,0,0,.16) !important;
 }}
-[class*="st-key-message_user_"] p, [class*="st-key-message_assistant_"] p {{ color:#edf4ff !important; }}
-[data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre, [data-testid="stCodeBlock"] code {{ background:#0b1726 !important; color:#dcecff !important; }}
-[data-testid="stCodeBlock"] {{ border:1px solid #3c5d7c !important; border-radius:12px !important; }}
+[class*="st-key-message_user_"] p, [class*="st-key-message_assistant_"] p {{ color: #edf4ff !important; }}
+[data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre, [data-testid="stCodeBlock"] code {{ background: #0a1522 !important; color: #dcecff !important; }}
+[data-testid="stCodeBlock"] {{ border: 1px solid #3b5c78 !important; border-radius: 11px !important; }}
 
-/* Composer: distinct raised tray, compact round attach/send controls. */
+/* Composer: centered in the available main area, with enough bottom/side gap */
+.st-key-composer_bar {{
+  position: fixed !important; left: {composer_left} !important; bottom: 22px !important;
+  transform: translateX(-50%) !important; width: min(1060px, calc(100vw - 380px)) !important;
+  z-index: 1002 !important; margin: 0 !important; padding: 0 !important;
+}}
+.st-key-composer_bar [data-testid="stHorizontalBlock"] {{ align-items: center !important; gap: 10px !important; }}
+.st-key-composer_bar [data-testid="stColumn"] {{ min-width: 0 !important; }}
 .st-key-message_form {{
-  margin-top:26px !important;
-  padding:7px 9px !important; border:1px solid #52799b !important; border-radius:19px !important;
-  background:linear-gradient(115deg,#213b58 0%,#192e47 56%,#202c49 100%) !important;
-  box-shadow:0 5px 0 #0b1724,0 11px 25px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.1) !important;
+  margin: 0 !important; padding: 6px 8px !important;
+  border: 1px solid #557d9e !important; border-radius: 17px !important;
+  background: linear-gradient(110deg,#213b56 0%,#192e45 56%,#202b46 100%) !important;
+  box-shadow: 0 4px 0 #0b1723, 0 9px 21px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08) !important;
 }}
-.st-key-message_form [data-testid="stTextInput"] input {{ min-height:40px; border:0 !important; color:#f2f7ff !important; background:transparent !important; box-shadow:none !important; font-size:14px !important; }}
-.st-key-message_form [data-testid="stTextInput"] input::placeholder {{ color:#b1c3d8 !important; }}
-.st-key-message_form [data-testid="stTextInput"] label {{ display:none !important; }}
-.st-key-message_form [data-testid="stFormSubmitButton"] button, .st-key-add_files_popover button {{
-  width:35px !important; min-width:35px !important; height:35px !important; min-height:35px !important;
-  padding:0 !important; border-radius:50% !important; font-size:18px !important; font-weight:750 !important;
-  transition:all .18s ease !important;
+.st-key-message_form [data-testid="stTextInput"] input {{
+  min-height: 38px; border: 0 !important; color: #f2f7ff !important;
+  background: transparent !important; box-shadow: none !important; font-size: 13.5px !important;
 }}
-.st-key-message_form [data-testid="stFormSubmitButton"] button {{ color:white !important; background:linear-gradient(145deg,#78c8f5,#347eae) !important; border:1px solid #a5dcff !important; box-shadow:0 4px 0 #143d5b,0 7px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25) !important; }}
-.st-key-add_files_popover button {{ color:#c9f3ed !important; background:linear-gradient(145deg,#287c7b,#1b535e) !important; border:1px solid #62bdb6 !important; box-shadow:0 4px 0 #10353c,0 7px 14px rgba(0,0,0,.25) !important; }}
-.st-key-message_form [data-testid="stFormSubmitButton"] button:hover, .st-key-add_files_popover button:hover {{ transform:translateY(-2px); filter:brightness(1.14); }}
-[data-testid="stPopoverBody"] {{ background:#172b42 !important; border:1px solid #4c6c8b !important; border-radius:15px !important; }}
-.stCaption {{ color:#a7bad0 !important; }}
+.st-key-message_form [data-testid="stTextInput"] input::placeholder {{ color: #b2c5d9 !important; }}
+.st-key-message_form [data-testid="stTextInput"] label {{ display: none !important; }}
+.st-key-message_form [data-testid="stFormSubmitButton"] button,
+.st-key-add_files_popover button {{
+  width: 35px !important; min-width: 35px !important; height: 35px !important; min-height: 35px !important;
+  padding: 0 !important; border-radius: 50% !important; font-size: 18px !important; font-weight: 750 !important;
+  transition: transform .16s ease, filter .16s ease !important;
+}}
+.st-key-message_form [data-testid="stFormSubmitButton"] button {{
+  color: #fff !important; background: linear-gradient(145deg,#78c9f2,#347eaa) !important;
+  border: 1px solid #a6dcf5 !important; box-shadow: 0 3px 0 #143a54, 0 6px 11px rgba(0,0,0,.25) !important;
+}}
+.st-key-add_files_popover button {{
+  color: #d3fff5 !important; background: linear-gradient(145deg,#2b8d84,#1b5b60) !important;
+  border: 1px solid #6bcabe !important; box-shadow: 0 3px 0 #10353a, 0 6px 11px rgba(0,0,0,.22) !important;
+}}
+.st-key-message_form [data-testid="stFormSubmitButton"] button:hover, .st-key-add_files_popover button:hover {{ transform: translateY(-1px); filter: brightness(1.12); }}
+[data-testid="stPopoverBody"] {{ background: #172b40 !important; border: 1px solid #466681 !important; border-radius: 14px !important; }}
+.stCaption {{ color: #a9bdd1 !important; }}
 
-@media (max-width:900px) {{
-  .main .block-container {{ padding:18px 16px 26px !important; }}
-  section[data-testid="stSidebar"] {{ min-width:286px !important; max-width:286px !important; }}
-  [data-testid="stSidebarContent"] {{ height:calc(100vh - 28px) !important; max-height:calc(100vh - 28px) !important; }}
-  .welcome {{ padding:44px 10px 34px; }}
+@media (max-width: 900px) {{
+  section[data-testid="stSidebar"] {{ width: 286px !important; min-width: 286px !important; max-width: 286px !important; }}
+  .main .block-container {{ padding: 18px 18px 130px !important; }}
+  .st-key-composer_bar {{ left: 50% !important; width: calc(100vw - 36px) !important; bottom: 12px !important; }}
+  .st-key-history_button {{ top: 12px !important; right: 12px !important; }}
+  .st-key-history_panel {{ top: 55px !important; right: 12px !important; }}
+  .welcome {{ padding: 48px 10px 35px; }}
+  .welcome h1 {{ font-size: 25px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
+
 
 # ============================================================
 # HELPERS
@@ -426,30 +447,31 @@ else:
 
 
 # ============================================================
-# MAIN HEADER: CENTERED TITLE; HISTORY FLOATS INDEPENDENTLY AT RIGHT
+# MAIN HEADER: TITLE CENTERED; HISTORY IS A SEPARATE ICON BUTTON
 # ============================================================
-if st.session_state.sidebar_collapsed:
-    if st.button("›", key="expand_sidebar", help="Развернуть панель"):
-        st.session_state.sidebar_collapsed = False
-        st.rerun()
-
 st.markdown(
     '<div class="main-brand">AI TEAM</div>',
     unsafe_allow_html=True,
 )
 
-with st.popover("◷", key="history_button", help="История переписки"):
-    st.markdown("**История переписки**")
-    if st.session_state.messages:
-        for index, message in enumerate(st.session_state.messages, start=1):
-            speaker = "Вы" if message.get("role") == "user" else "AI Team"
-            preview = str(message.get("content", "")).strip().replace("\n", " ")
-            if len(preview) > 105:
-                preview = preview[:102] + "..."
-            st.caption(f"{index}. {speaker}")
-            st.write(preview)
-    else:
-        st.caption("Сообщений пока нет.")
+if st.button("◷", key="history_button", help="История переписки"):
+    st.session_state.history_open = not st.session_state.history_open
+    st.rerun()
+
+if st.session_state.history_open:
+    with st.container(key="history_panel"):
+        st.markdown("**История переписки**")
+        if st.session_state.messages:
+            for index, message in enumerate(st.session_state.messages, start=1):
+                speaker = "Вы" if message.get("role") == "user" else "AI Team"
+                preview = str(message.get("content", "")).strip().replace("\n", " ")
+                if len(preview) > 105:
+                    preview = preview[:102] + "..."
+                st.caption(f"{index}. {speaker}")
+                st.write(preview)
+        else:
+            st.caption("Сообщений пока нет.")
+
 
 # ============================================================
 # WELCOME / CHAT
@@ -462,8 +484,8 @@ current_agent = KEY_TO_AGENT.get(
 if not st.session_state.messages:
     st.markdown(
         '<div class="welcome">'
-
-        '<h1>Привет! Твоя AI команда готова помочь</h1>'
+        
+        '<h1>AI TEAM</h1>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -493,32 +515,33 @@ for message_index, message in enumerate(st.session_state.messages):
 
 
 # ============================================================
-# COMPOSER: SEPARATE ROUND +, ROUNDED FIELD, 3D SEND ARROW
+# COMPOSER: EXISTING FILE UPLOAD AND MESSAGE FORM, VISUALLY GROUPED
 # ============================================================
-plus_col, composer_col = st.columns([0.65, 9.35], vertical_alignment="bottom")
-with plus_col:
-    with st.popover("＋", key="add_files_popover", help="Добавить файл"):
-        uploaded_files = st.file_uploader(
-            "Выбери файлы",
-            accept_multiple_files=True,
-            key="chat_attachments",
-            label_visibility="collapsed",
-        )
-        if uploaded_files:
-            st.caption("Прикреплено: " + ", ".join(file.name for file in uploaded_files))
-
-with composer_col:
-    with st.form("message_form", clear_on_submit=True, border=False):
-        input_col, send_col = st.columns([9, 0.65], vertical_alignment="center")
-        with input_col:
-            prompt = st.text_input(
-                "Сообщение",
-                placeholder=current_agent["placeholder"],
+with st.container(key="composer_bar"):
+    plus_col, composer_col = st.columns([0.55, 9.45], vertical_alignment="center")
+    with plus_col:
+        with st.popover("＋", key="add_files_popover", help="Добавить файл"):
+            uploaded_files = st.file_uploader(
+                "Выбери файлы",
+                accept_multiple_files=True,
+                key="chat_attachments",
                 label_visibility="collapsed",
-                key="message_input",
             )
-        with send_col:
-            submitted = st.form_submit_button("➜", help="Отправить")
+            if uploaded_files:
+                st.caption("Прикреплено: " + ", ".join(file.name for file in uploaded_files))
+
+    with composer_col:
+        with st.form("message_form", clear_on_submit=True, border=False):
+            input_col, send_col = st.columns([9, 0.55], vertical_alignment="center")
+            with input_col:
+                prompt = st.text_input(
+                    "Сообщение",
+                    placeholder=current_agent["placeholder"],
+                    label_visibility="collapsed",
+                    key="message_input",
+                )
+            with send_col:
+                submitted = st.form_submit_button("➜", help="Отправить")
 
 if submitted:
     uploaded_files = st.session_state.get("chat_attachments", []) or []
