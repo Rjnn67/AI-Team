@@ -81,6 +81,14 @@ selected_agent_css = f"""
     box-shadow: 0 0 0 1px rgba(145,210,255,.25), 0 8px 20px rgba(49,145,205,.23), inset 0 1px 0 rgba(255,255,255,.17) !important;
 }}
 """
+selected_main_agent_css = f"""
+.st-key-main_agent_{st.session_state.selected_agent} button {{
+    background:linear-gradient(145deg,#182b55,#111d3c) !important;
+    border-color:#617de1 !important;
+    color:#e3ebff !important;
+    box-shadow:0 0 16px rgba(85,119,229,.17),inset 0 1px 0 rgba(255,255,255,.06) !important;
+}}
+"""
 
 css = r"""
 :root {
@@ -139,6 +147,7 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
 section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
   min-height:100vh !important; padding:0 !important; background:transparent !important;
 }
+__SIDEBAR_STATE__
 .st-key-sidebar_panel {
   position:fixed !important; left:26px !important; top:50% !important;
   transform:translateY(-50%) !important; z-index:1100 !important;
@@ -264,24 +273,31 @@ section.main::before {
 
 /* Main top title is centered; history is an independent round button. */
 .main-brand {
-  position:relative; display:flex; align-items:center; justify-content:center;
+  position:relative; isolation:isolate; display:flex; align-items:center; justify-content:center;
   width:100%; min-height:70px; box-sizing:border-box;
   margin:0 0 20px; padding:10px 75px;
-  border:1px solid rgba(79,98,160,.45); border-radius:27px;
+  border:0; border-radius:0;
   color:#edf2ff; font-size:23px; line-height:1.2; font-weight:720;
   letter-spacing:.3px; text-align:center;
+  background:transparent; box-shadow:none;
+}
+.main-brand::before {
+  content:""; position:absolute; z-index:-1; left:-28px; top:0;
+  width:min(835px, calc(100% - 155px)); height:70px;
+  border:1px solid rgba(79,98,160,.45); border-radius:27px;
   background:linear-gradient(105deg,rgba(18,26,53,.96),rgba(9,14,30,.97) 67%,rgba(20,24,48,.95));
   box-shadow:0 9px 26px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07);
+  clip-path:polygon(0 0,100% 0,91% 100%,7% 100%,0 72%);
 }
 .main-brand .status-orb {
-  position:absolute; left:28px; top:50%; transform:translateY(-50%);
+  position:absolute; left:0; top:50%; transform:translateY(-50%);
   width:19px; height:19px; border-radius:50%; background:#329aff;
   border:1px solid #75c7ff; box-shadow:0 0 12px rgba(48,153,255,.8),0 0 25px rgba(48,153,255,.42);
 }
-.st-key-history_button { position:fixed !important; top:109px !important; right:47px !important; z-index:1150 !important; width:66px !important; height:66px !important; margin:0 !important; }
+.st-key-history_button { position:fixed !important; top:109px !important; right:52px !important; z-index:1150 !important; width:74px !important; height:74px !important; margin:0 !important; }
 .st-key-history_button button {
-  width:66px !important; min-width:66px !important; height:66px !important; min-height:66px !important;
-  padding:0 !important; border-radius:50% !important; color:#a9c2ff !important; font-size:30px !important;
+  width:74px !important; min-width:74px !important; height:74px !important; min-height:74px !important;
+  padding:0 !important; border-radius:50% !important; color:#a9c2ff !important; font-size:32px !important;
   background:radial-gradient(circle at 33% 23%,#243866,#101733 73%) !important;
   border:1px solid #5368b5 !important; box-shadow:0 0 19px rgba(75,105,218,.19),inset 0 1px 0 rgba(255,255,255,.11) !important;
 }
@@ -289,7 +305,7 @@ section.main::before {
 .st-key-history_panel { position:fixed !important; top:184px !important; right:47px !important; z-index:1149 !important; width:min(340px,calc(100vw - 40px)) !important; max-height:60vh !important; overflow-y:auto !important; padding:14px 16px !important; border:1px solid #5368a8 !important; border-radius:18px !important; background:linear-gradient(150deg,#182448,#0e1730) !important; box-shadow:0 16px 38px rgba(0,0,0,.46) !important; }
 
 /* Welcome section, centered in the actual work area. */
-.welcome { text-align:center; padding:16px 12px 24px; margin:0 auto 17px; }
+.welcome { text-align:center; padding:16px 12px 7px; margin:0 auto 8px; }
 .welcome-mark { width:100px; height:78px; margin:0 auto 17px; display:flex; align-items:center; justify-content:center; }
 .welcome-mark .brand-symbol { width:100%; height:100%; filter:drop-shadow(0 0 17px rgba(104,149,255,.36)); }
 .welcome h1 { color:#e7eaff; font-size:36px; line-height:1.2; font-weight:760; margin:0 0 8px; }
@@ -302,15 +318,16 @@ section.main::before {
   border:1px solid rgba(83,99,155,.43) !important; font-size:15px !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.045) !important;
 }
-.st-key-main_agent_manager button { border-color:#536bc0 !important; color:#e3ebff !important; }
+__SELECTED_MAIN_AGENT_CSS__
 
 /* Conversation bubbles and avatars. */
 .message-avatar { width:76px; height:76px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
 .message-avatar.ai { border:1px solid #536da9; background:radial-gradient(circle at 35% 22%,#1d3157,#080f21 73%); box-shadow:0 0 16px rgba(91,130,225,.17),inset 0 1px 0 rgba(255,255,255,.1); }
 .message-avatar.ai .brand-symbol { width:50px; height:40px; }
-.message-avatar.user { border:1px solid #87b8ff; background:radial-gradient(circle at 35% 20%,#4773b3,#122347 76%); box-shadow:0 0 15px rgba(84,139,234,.19),inset 0 1px 0 rgba(255,255,255,.13); }
+.message-avatar.user { width:58px; height:58px; border:1px solid #87b8ff; background:radial-gradient(circle at 35% 20%,#4773b3,#122347 76%); box-shadow:0 0 15px rgba(84,139,234,.19),inset 0 1px 0 rgba(255,255,255,.13); }
 .message-avatar.user svg { width:42px; height:42px; }
 [class*="st-key-message_user_"], [class*="st-key-message_assistant_"] {
+  width:fit-content !important; max-width:100% !important; min-width:0 !important;
   border-radius:23px !important; padding:15px 20px !important;
   box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.045) !important;
 }
@@ -322,7 +339,7 @@ section.main::before {
 
 /* Bottom composer is centered against the main pane, not the entire browser window. */
 .st-key-composer_bar {
-  position:fixed !important; left:__COMPOSER_LEFT__ !important; bottom:clamp(30px,7.7vh,84px) !important;
+  position:fixed !important; left:__COMPOSER_LEFT__ !important; bottom:clamp(30px,8.4vh,86px) !important;
   transform:translateX(-50%) !important; width:min(1020px,calc(100vw - 520px)) !important;
   z-index:1120 !important; margin:0 !important; padding:0 !important;
 }
@@ -344,8 +361,8 @@ section.main::before {
 .st-key-message_form [data-testid="stTextInput"] label { display:none !important; }
 .st-key-message_form [data-testid="stFormSubmitButton"] button,
 .st-key-add_files_popover button {
-  width:60px !important; min-width:60px !important; height:60px !important; min-height:60px !important;
-  padding:0 !important; border-radius:50% !important; font-size:28px !important; font-weight:750 !important;
+  width:84px !important; min-width:84px !important; height:84px !important; min-height:84px !important;
+  padding:0 !important; border-radius:50% !important; font-size:34px !important; font-weight:750 !important;
   transition:filter .16s ease,transform .16s ease !important;
 }
 .st-key-message_form [data-testid="stFormSubmitButton"] button {
@@ -370,7 +387,8 @@ section.main::before {
   .main .block-container { padding:88px 18px 130px 18px !important; }
   section.main::before { left:318px !important; right:14px !important; }
   .st-key-composer_bar { left:calc(50% + 150px) !important; width:calc(100vw - 350px) !important; bottom:24px !important; }
-  .st-key-history_button { top:104px !important; right:27px !important; }
+  .st-key-history_button { top:104px !important; right:27px !important; width:58px !important; height:58px !important; }
+  .st-key-history_button button { width:58px !important; min-width:58px !important; height:58px !important; min-height:58px !important; }
 }
 @media (max-width:760px) {
   section[data-testid="stSidebar"] { width:0 !important; min-width:0 !important; max-width:0 !important; }
@@ -382,13 +400,14 @@ section.main::before {
   .st-key-composer_bar [data-testid="stHorizontalBlock"] { gap:7px !important; }
   .st-key-message_form [data-testid="stTextInput"] { min-height:62px !important; padding:5px 12px !important; }
   .st-key-message_form [data-testid="stTextInput"] input { min-height:45px !important; font-size:14px !important; }
-  .st-key-message_form [data-testid="stFormSubmitButton"] button, .st-key-add_files_popover button { width:48px !important; min-width:48px !important; height:48px !important; min-height:48px !important; }
+  .st-key-message_form [data-testid="stFormSubmitButton"] button, .st-key-add_files_popover button { width:52px !important; min-width:52px !important; height:52px !important; min-height:52px !important; }
   .st-key-history_button { top:104px !important; right:23px !important; }
   .main-brand { min-height:60px; font-size:19px; }
   .welcome-mark { width:78px; height:62px; }
   .welcome h1 { font-size:27px; }
   .welcome p { font-size:16px; }
   .message-avatar { width:44px; height:44px; }
+  .message-avatar.user { width:44px; height:44px; }
   .message-avatar.ai .brand-symbol { width:31px; height:24px; }
   .message-avatar.user svg { width:26px; height:26px; }
   .app-window-frame { inset:12px; border-radius:22px; }
@@ -398,11 +417,12 @@ section.main::before {
 """
 
 sidebar_state_css = (
-    'section[data-testid="stSidebar"] { display: none !important; }'
+    'section[data-testid="stSidebar"] { display:none !important; width:0 !important; min-width:0 !important; max-width:0 !important; }'
     if st.session_state.sidebar_collapsed else ""
 )
 css = css.replace("__SIDEBAR_STATE__", sidebar_state_css)
 css = css.replace("__SELECTED_AGENT_CSS__", selected_agent_css)
+css = css.replace("__SELECTED_MAIN_AGENT_CSS__", selected_main_agent_css)
 css = css.replace("__COMPOSER_LEFT__", composer_left)
 css = css.replace("__MAIN_LEFT__", "28px" if st.session_state.sidebar_collapsed else f"{sidebar_width + 28}px")
 st.markdown(f"<style>\n{css}\n</style>", unsafe_allow_html=True)
@@ -568,45 +588,43 @@ current_agent = KEY_TO_AGENT.get(
     AGENTS[0],
 )
 
-if not st.session_state.messages:
-    st.markdown(
-        '<div class="welcome">'
-        '<div class="welcome-mark">' + BRAND_MARK_HTML + '</div>'
-        '<h1>Привет, Rufin!</h1>'
-        '<p>Твоя AI команда готова помочь</p>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    '<div class="welcome">'
+    '<div class="welcome-mark">' + BRAND_MARK_HTML + '</div>'
+    '<h1>Привет, Rufin!</h1>'
+    '<p>Твоя AI команда готова помочь</p>'
+    '</div>',
+    unsafe_allow_html=True,
+)
 
-    pill_spacer, pill_manager, pill_dev, pill_design, pill_spacer_end = st.columns(
-        [0.45, 1.0, 1.0, 1.35, 0.45],
-        gap="small",
-    )
-    with pill_manager:
-        if st.button("●  Управление", key="main_agent_manager", use_container_width=True):
-            st.session_state.selected_agent = "manager"
-            st.rerun()
-    with pill_dev:
-        if st.button("●  Разработка", key="main_agent_dev", use_container_width=True):
-            st.session_state.selected_agent = "dev"
-            st.rerun()
-    with pill_design:
-        if st.button("●  Визуальные решения", key="main_agent_design", use_container_width=True):
-            st.session_state.selected_agent = "design"
-            st.rerun()
-
+pill_spacer, pill_manager, pill_dev, pill_design, pill_spacer_end = st.columns(
+    [0.80, 0.83, 0.78, 1.05, 0.80],
+    gap="small",
+)
+with pill_manager:
+    if st.button("●  Управление", key="main_agent_manager", use_container_width=True):
+        st.session_state.selected_agent = "manager"
+        st.rerun()
+with pill_dev:
+    if st.button("●  Разработка", key="main_agent_dev", use_container_width=True):
+        st.session_state.selected_agent = "dev"
+        st.rerun()
+with pill_design:
+    if st.button("●  Визуальные решения", key="main_agent_design", use_container_width=True):
+        st.session_state.selected_agent = "design"
+        st.rerun()
 
 for message_index, message in enumerate(st.session_state.messages):
     role = message.get("role", "assistant")
     if role == "user":
-        left_space, message_col, avatar_col = st.columns([3.8, 5.5, 0.7], gap="small", vertical_alignment="center")
+        left_space, message_col, avatar_col = st.columns([4.56, 4.55, 0.89], gap="small", vertical_alignment="center")
         with message_col:
             with st.container(key=f"message_user_{message_index}"):
                 display_message(message.get("content", ""))
         with avatar_col:
             st.markdown(USER_AVATAR_HTML, unsafe_allow_html=True)
     else:
-        avatar_col, message_col, right_space = st.columns([0.7, 5.5, 3.8], gap="small", vertical_alignment="center")
+        avatar_col, message_col, right_space = st.columns([0.85, 4.6, 4.55], gap="small", vertical_alignment="center")
         with avatar_col:
             st.markdown(AI_AVATAR_HTML, unsafe_allow_html=True)
         with message_col:
@@ -618,7 +636,7 @@ for message_index, message in enumerate(st.session_state.messages):
 # COMPOSER: EXISTING FILE UPLOAD AND MESSAGE FORM, VISUALLY GROUPED
 # ============================================================
 with st.container(key="composer_bar"):
-    plus_col, composer_col = st.columns([0.8, 9.2], vertical_alignment="center")
+    plus_col, composer_col = st.columns([0.86, 9.14], vertical_alignment="center")
     with plus_col:
         with st.popover("＋", key="add_files_popover", help="Добавить файл"):
             uploaded_files = st.file_uploader(
@@ -632,7 +650,7 @@ with st.container(key="composer_bar"):
 
     with composer_col:
         with st.form("message_form", clear_on_submit=True, border=False):
-            input_col, send_col = st.columns([8.3, 0.9], vertical_alignment="center")
+            input_col, send_col = st.columns([7.9, 1.1], vertical_alignment="center")
             with input_col:
                 prompt = st.text_input(
                     "Сообщение",
