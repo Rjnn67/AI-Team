@@ -1,4 +1,3 @@
-
     if clean_prompt or uploaded_files:
         if not clean_prompt:
             clean_prompt = "Изучи прикреплённые файлы и объясни их содержание."
