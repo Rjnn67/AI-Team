@@ -1,48 +1,43 @@
 import importlib
 import re
+from pathlib import Path
 
 import streamlit as st
 
 from storage import append_message, load_history, save_history
 
 
+# ============================================================
+# PAGE
+# ============================================================
 st.set_page_config(
     page_title="AI Team",
     page_icon="R",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
-
-
-# =====================================================
-# АГЕНТЫ
-# =====================================================
 
 AGENTS = [
     {
         "key": "manager",
         "name": "Менеджер",
         "role": "Управление",
-        "color": "#8B9CC7",
         "placeholder": "Напиши менеджеру...",
     },
     {
         "key": "dev",
         "name": "Программист",
         "role": "Разработка",
-        "color": "#5796E8",
         "placeholder": "Поставь задачу программисту...",
     },
     {
         "key": "design",
         "name": "Дизайнер",
         "role": "Визуальные решения",
-        "color": "#55B99A",
         "placeholder": "Опиши задачу дизайнеру...",
     },
 ]
-
 KEY_TO_AGENT = {agent["key"]: agent for agent in AGENTS}
-
 DEPT_LABELS = {
     "direct": "Менеджер",
     "programmer": "Программист",
@@ -50,454 +45,328 @@ DEPT_LABELS = {
     "both": "Команда",
 }
 
-
-# =====================================================
-# СОСТОЯНИЕ ПРИЛОЖЕНИЯ
-# =====================================================
-
 if "messages" not in st.session_state:
     st.session_state.messages = load_history()
-
 if "selected_agent" not in st.session_state:
     st.session_state.selected_agent = "manager"
+if "sidebar_collapsed" not in st.session_state:
+    st.session_state.sidebar_collapsed = False
+if "history_open" not in st.session_state:
+    st.session_state.history_open = False
+if "last_department" not in st.session_state:
+    st.session_state.last_department = "direct"
 
-if "active_agents" not in st.session_state:
-    st.session_state.active_agents = []
 
-if "show_history" not in st.session_state:
-    st.session_state.show_history = True
-
-
-# =====================================================
-# АВАТАРЫ
-# =====================================================
-
-USER_AVATAR = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-    <defs>
-        <linearGradient id="userGradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#6689C8"/>
-            <stop offset="100%" stop-color="#354D79"/>
-        </linearGradient>
-    </defs>
-    <rect width="48" height="48" rx="13" fill="url(#userGradient)"/>
-    <circle cx="24" cy="17" r="8" fill="#F4F7FC"/>
-    <path d="M9 42c1-9 7-14 15-14s14 5 15 14" fill="#F4F7FC"/>
-</svg>
+# ============================================================
+# CSS — только оформление, без вмешательства в логику агентов
+# ============================================================
+sidebar_css = """
+section[data-testid="stSidebar"] {
+    background: transparent !important;
+    min-width: 318px !important;
+    max-width: 318px !important;
+    padding: 0 !important;
+}
 """
-
-AI_AVATAR = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-    <defs>
-        <linearGradient id="aiGradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#6386C5"/>
-            <stop offset="100%" stop-color="#344D7A"/>
-        </linearGradient>
-    </defs>
-    <rect width="48" height="48" rx="13" fill="url(#aiGradient)"/>
-    <path d="M13 35 19 12h6l10 23h-7l-2-6h-7l-1.5 6z"
-          fill="#F4F7FC"/>
-    <path d="M20 24h5" stroke="#344D7A" stroke-width="2.2"
-          stroke-linecap="round"/>
-</svg>
-"""
-
-
-# =====================================================
-# CSS КАРТОЧЕК АГЕНТОВ
-# =====================================================
-
-agent_css = ""
-
-for agent in AGENTS:
-    key = agent["key"]
-    color = agent["color"]
-    selected = st.session_state.selected_agent == key
-
-    if selected:
-        indicator = color
-        selected_css = """
-            background: #1B2940 !important;
-            border-color: #52698F !important;
-        """
-    else:
-        indicator = "#65738B"
-        selected_css = ""
-
-    agent_css += f"""
-    [class*="st-key-select_{key}"] button {{
-        position: relative !important;
-        width: 100% !important;
-        min-height: 58px !important;
-        padding: 10px 12px 10px 39px !important;
-        border: 1px solid #2A3850 !important;
-        border-radius: 12px !important;
-        background: #172236 !important;
-        color: #E7EDF7 !important;
-        text-align: left !important;
-        font-size: 13px !important;
-        font-weight: 600 !important;
-        white-space: normal !important;
-        transition: background .18s ease, border-color .18s ease !important;
-        {selected_css}
-    }}
-
-    [class*="st-key-select_{key}"] button::before {{
-        content: "";
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: {indicator};
-        box-shadow: 0 0 7px {indicator}66;
-    }}
-
-    [class*="st-key-select_{key}"] button:hover {{
-        background: #202E45 !important;
-        border-color: {color} !important;
-    }}
+if st.session_state.sidebar_collapsed:
+    sidebar_css = """
+    section[data-testid="stSidebar"] { display: none !important; }
     """
 
-
-# =====================================================
-# ОСНОВНЫЕ СТИЛИ
-# =====================================================
+selected_agent_css = f"""
+.st-key-agent_{st.session_state.selected_agent} button {{
+    background: linear-gradient(120deg, #263d62 0%, #1b2d49 58%, #19253a 100%) !important;
+    border-color: #78b9ff !important;
+    box-shadow: 0 0 0 1px rgba(120,185,255,.25),
+                0 7px 18px rgba(33,105,180,.20),
+                inset 0 1px 0 rgba(255,255,255,.10) !important;
+}}
+"""
 
 st.markdown(
-    f"""
-    <style>
-    :root {{
-        --page: #0C1220;
-        --panel: #131D2E;
-        --panel-soft: #182438;
-        --border: #293950;
-        --text: #E7EDF7;
-        --muted: #91A0B7;
-        --blue: #5B91D8;
-        --green: #45A987;
-    }}
+f"""
+<style>
+:root {{
+    --ink: #090f1b;
+    --ink-blue: #101c2d;
+    --panel: #142238;
+    --panel-light: #1a2c45;
+    --line: #304765;
+    --text: #edf4ff;
+    --muted: #9aacc5;
+    --blue: #70b8ff;
+    --cyan: #61d5d0;
+    --violet: #a995ff;
+    --rose: #ff8195;
+}}
 
-    .stApp {{
-        background: var(--page) !important;
-        color: var(--text) !important;
-    }}
+.stApp {{
+    background:
+      radial-gradient(ellipse at 52% 4%, rgba(49,105,160,.25), transparent 34%),
+      radial-gradient(ellipse at 92% 72%, rgba(73,61,132,.13), transparent 30%),
+      radial-gradient(ellipse at 8% 88%, rgba(35,119,126,.10), transparent 27%),
+      linear-gradient(135deg, #080e19 0%, #0c1727 48%, #0a1220 100%) !important;
+    color: var(--text) !important;
+}}
+html, body, [class*="css"] {{ color: var(--text); }}
+header[data-testid="stHeader"] {{ background: transparent !important; }}
+[data-testid="stToolbar"] {{ right: 1.2rem; }}
 
-    html, body, [class*="css"] {{
-        color: var(--text);
-    }}
+.main .block-container {{
+    max-width: 1450px !important;
+    padding: 26px 48px 42px !important;
+}}
 
-    header[data-testid="stHeader"] {{
-        background: var(--page) !important;
-    }}
+/* Floating sidebar: visible breathing room on every side */
+{sidebar_css}
+section[data-testid="stSidebar"] > div {{
+    background: transparent !important;
+}}
+[data-testid="stSidebarContent"] {{
+    padding: 0 7px !important;
+}}
+.st-key-sidebar_panel {{
+    width: calc(100% - 26px);
+    margin: 24px auto 24px !important;
+    padding: 19px 16px 16px !important;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(91,143,205,.16), transparent 42%),
+      linear-gradient(155deg, #172941 0%, #111e31 58%, #101a2a 100%) !important;
+    border: 1px solid #344d6c !important;
+    border-radius: 22px !important;
+    box-shadow: 0 18px 42px rgba(0,0,0,.34),
+                inset 0 1px 0 rgba(255,255,255,.07) !important;
+}}
+.st-key-sidebar_panel [data-testid="stVerticalBlock"] {{
+    gap: .48rem !important;
+}}
 
-    /* Основная область: отступы от панели и краёв окна */
-    .block-container {{
-        max-width: 1240px !important;
-        padding: 2.1rem 3.2rem 6rem !important;
-    }}
+/* Brand mark — custom abstract team symbol, no letterform */
+.brand-row {{
+    display:flex; align-items:center; justify-content:center; gap:11px;
+    margin: 1px 0 18px; padding: 1px 0 16px;
+    border-bottom: 1px solid rgba(128,157,193,.20);
+}}
+.brand-mark {{
+    width:43px; height:43px; display:flex; align-items:center; justify-content:center;
+    border-radius:14px; overflow:hidden;
+    background:linear-gradient(145deg,#315b83 0%,#1c3452 55%,#17253a 100%);
+    border:1px solid #6a9ac7;
+    box-shadow:0 7px 17px rgba(0,0,0,.28), 0 0 18px rgba(86,164,225,.18),
+               inset 0 1px 0 rgba(255,255,255,.22);
+}}
+.brand-mark svg {{ width:29px; height:29px; display:block; }}
+.brand-name {{
+    font-size:18px; font-weight:800; letter-spacing:1.1px;
+    color:#f0f6ff; text-transform:uppercase;
+}}
 
-    /* Боковая панель — компактная карточка с отступами */
-    section[data-testid="stSidebar"] {{
-        min-width: 278px !important;
-        max-width: 278px !important;
-        background: transparent !important;
-        border: none !important;
-    }}
+/* Team heading */
+.team-heading {{
+    color:#dce9f8; font-size:13px; font-weight:750;
+    letter-spacing:.7px; text-transform:uppercase;
+    margin: 3px 2px 5px;
+}}
 
-    section[data-testid="stSidebar"] > div {{
-        background: transparent !important;
-    }}
+/* Agent cards */
+.st-key-agent_manager, .st-key-agent_dev, .st-key-agent_design {{
+    margin: 3px 0 !important;
+}}
+.st-key-agent_manager button,
+.st-key-agent_dev button,
+.st-key-agent_design button {{
+    width:100%; min-height:51px !important; height:auto !important;
+    display:flex; justify-content:flex-start; text-align:left;
+    white-space:pre-line; line-height:1.32;
+    padding:9px 13px !important;
+    border-radius:13px !important;
+    color:#e9f2ff !important;
+    background:linear-gradient(125deg,#1b2c43,#152237 68%,#132034) !important;
+    border:1px solid #344963 !important;
+    box-shadow:0 3px 0 #080f1a, 0 6px 13px rgba(0,0,0,.20),
+               inset 0 1px 0 rgba(255,255,255,.055) !important;
+    font-size:13px !important; font-weight:650 !important;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}}
+.st-key-agent_manager button:hover,
+.st-key-agent_dev button:hover,
+.st-key-agent_design button:hover {{
+    transform:translateY(-2px);
+    border-color:#6ca8df !important;
+    box-shadow:0 5px 0 #080f1a, 0 10px 18px rgba(0,0,0,.25),
+               0 0 15px rgba(87,158,220,.13) !important;
+}}
+{selected_agent_css}
 
-    [data-testid="stSidebarContent"] {{
-        height: calc(100vh - 40px) !important;
-        min-height: 360px !important;
-        margin: 20px 10px !important;
-        padding: 19px 15px 16px !important;
-        box-sizing: border-box !important;
-        overflow-y: auto !important;
-        border: 1px solid #293950 !important;
-        border-radius: 19px !important;
-        background: #131D2E !important;
-        box-shadow: 0 12px 32px #03081355 !important;
-    }}
+/* Status — subtle, no decorative divider clutter */
+.team-status {{
+    display:flex; align-items:center; gap:9px;
+    margin: 10px 1px 5px; padding: 9px 3px 8px;
+    color:#c4d4e8; font-size:12px; font-weight:600;
+}}
+.heartbeat {{ width:43px; height:19px; flex:0 0 43px; overflow:visible; }}
+.heartbeat polyline {{
+    fill:none; stroke:#70c4ff; stroke-width:2.2; stroke-linecap:round;
+    stroke-linejoin:round; stroke-dasharray:90;
+    animation:pulseTrace 2s linear infinite;
+    filter:drop-shadow(0 0 4px rgba(112,196,255,.55));
+}}
+@keyframes pulseTrace {{
+    0% {{ stroke-dashoffset:90; opacity:.5; }}
+    45% {{ opacity:1; }}
+    100% {{ stroke-dashoffset:0; opacity:.7; }}
+}}
+.team-dot {{ width:7px; height:7px; border-radius:50%; margin-left:auto; background:#64758d; }}
+.team-dot.ok {{ background:#63d5a6; box-shadow:0 0 9px rgba(99,213,166,.65); }}
 
-    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-        gap: .55rem !important;
-    }}
+/* Compact action buttons with distinct accents */
+.st-key-reload_app button, .st-key-clear_history button {{
+    min-height:36px !important; height:36px !important;
+    width:38px !important; min-width:38px !important;
+    padding:0 !important; border-radius:12px !important;
+    font-size:18px !important; font-weight:700 !important;
+    transition:all .18s ease !important;
+}}
+.st-key-reload_app button {{
+    color:#8ed4ff !important;
+    background:linear-gradient(145deg,#1c5270,#15364f) !important;
+    border:1px solid #438bb0 !important;
+    box-shadow:0 3px 0 #0a1b29, 0 6px 12px rgba(0,0,0,.22) !important;
+}}
+.st-key-clear_history button {{
+    color:#ffb0bd !important;
+    background:linear-gradient(145deg,#71394a,#482b3b) !important;
+    border:1px solid #a85c70 !important;
+    box-shadow:0 3px 0 #21121b, 0 6px 12px rgba(0,0,0,.22) !important;
+}}
+.st-key-reload_app button:hover, .st-key-clear_history button:hover {{
+    transform:translateY(-2px); filter:brightness(1.12);
+}}
 
-    /* Логотип R */
-    .brand {{
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        margin: 1px 0 17px;
-        padding: 3px 0 13px;
-        border-bottom: 1px solid #293950;
-    }}
+/* Centered page title and independent round history control */
+.top-row {{ min-height:56px; margin:0 0 20px; }}
+.main-brand {{
+    text-align:center; font-size:27px; line-height:1.25;
+    font-weight:820; letter-spacing:2.4px; color:#f0f6ff;
+    padding:8px 0 7px;
+    text-shadow:0 3px 22px rgba(96,164,226,.22);
+}}
+.st-key-history_button button,
+.st-key-expand_sidebar button {{
+    width:39px !important; min-width:39px !important;
+    height:39px !important; min-height:39px !important;
+    padding:0 !important; border-radius:50% !important;
+    color:#d7ebff !important; font-size:17px !important;
+    background:linear-gradient(145deg,#2a4968,#17283d 76%) !important;
+    border:1px solid #5c83a8 !important;
+    box-shadow:0 4px 0 #09121e, 0 7px 14px rgba(0,0,0,.26),
+               inset 0 1px 0 rgba(255,255,255,.17) !important;
+}}
+.st-key-history_button button:hover,
+.st-key-expand_sidebar button:hover {{
+    border-color:#9bcfff !important; transform:translateY(-2px);
+    box-shadow:0 5px 0 #09121e, 0 9px 17px rgba(0,0,0,.3),
+               0 0 15px rgba(96,174,237,.2) !important;
+}}
 
-    .brand-mark {{
-        width: 38px;
-        height: 38px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-        color: #F3F6FC;
-        font-size: 25px;
-        line-height: 1;
-        font-weight: 800;
-        font-family: Arial, sans-serif;
-        background: linear-gradient(145deg, #557CB8, #30496F);
-        border: 1px solid #7895C2;
-        box-shadow: 0 5px 13px #07101F88, inset 0 1px 0 #FFFFFF33;
-    }}
+/* Empty state: understated, without a second logo or tiny tagline */
+.welcome {{
+    text-align:center; padding:76px 18px 64px; margin:0 auto 18px;
+}}
+.welcome h1 {{
+    color:#eaf3ff; font-size:28px; font-weight:700; letter-spacing:.2px;
+    margin:0 0 8px;
+}}
+.welcome p {{ color:#9eb2ca; font-size:14px; margin:0; }}
 
-    .brand-title {{
-        color: #F0F4FB !important;
-        font-size: 16px;
-        font-weight: 800;
-        letter-spacing: 1.6px;
-    }}
+/* Conversation surfaces: separate tones for user and AI */
+[data-testid="stChatMessage"] {{
+    background:linear-gradient(145deg,rgba(25,43,66,.92),rgba(16,29,46,.94)) !important;
+    border:1px solid #334c69 !important; border-radius:17px !important;
+    padding:14px 17px !important; margin:0 0 13px !important;
+    box-shadow:0 7px 19px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035) !important;
+}}
+[class*="st-key-message_user_"] {{
+    background:linear-gradient(135deg,rgba(34,69,101,.94),rgba(22,43,67,.97)) !important;
+    border:1px solid #4b789f !important; border-radius:16px !important;
+    padding:12px 15px !important; box-shadow:0 7px 18px rgba(0,0,0,.18) !important;
+}}
+[class*="st-key-message_assistant_"] {{
+    background:linear-gradient(135deg,rgba(26,39,59,.97),rgba(17,29,46,.98)) !important;
+    border:1px solid #344a64 !important; border-radius:16px !important;
+    padding:12px 15px !important; box-shadow:0 7px 18px rgba(0,0,0,.16) !important;
+}}
+[data-testid="stChatMessage"] p,
+[class*="st-key-message_user_"] p,
+[class*="st-key-message_assistant_"] p {{ color:#eaf2fc !important; }}
+[data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre,
+[data-testid="stCodeBlock"] code {{
+    background:#0a1422 !important; color:#dcecff !important;
+}}
+[data-testid="stCodeBlock"] {{
+    border:1px solid #35516f !important; border-radius:12px !important;
+}}
 
-    .team-heading {{
-        margin: 2px 0 7px;
-        color: #DCE5F3;
-        font-size: 14px;
-        font-weight: 700;
-        letter-spacing: .2px;
-    }}
+/* Composer */
+.composer-help {{ color:#8fa8c4; font-size:12px; padding:0 4px 7px; }}
+.st-key-message_form {{
+    padding:7px 8px !important; border:1px solid #456789 !important;
+    border-radius:19px !important;
+    background:linear-gradient(120deg,#1b304b,#14253b 62%,#17243a) !important;
+    box-shadow:0 6px 0 #09121d, 0 11px 25px rgba(0,0,0,.25),
+               inset 0 1px 0 rgba(255,255,255,.07) !important;
+}}
+.st-key-message_form [data-testid="stTextInput"] input {{
+    min-height:40px; border:0 !important; outline:0 !important;
+    color:#f0f6ff !important; background:transparent !important;
+    box-shadow:none !important; font-size:14px !important;
+}}
+.st-key-message_form [data-testid="stTextInput"] input::placeholder {{ color:#9bb0c9 !important; }}
+.st-key-message_form [data-testid="stTextInput"] label {{ display:none !important; }}
+.st-key-message_form [data-testid="stFormSubmitButton"] button {{
+    width:39px !important; min-width:39px !important;
+    height:39px !important; min-height:39px !important;
+    padding:0 !important; border-radius:50% !important;
+    color:#fff !important; font-size:21px !important;
+    border:1px solid #8cc7ff !important;
+    background:linear-gradient(145deg,#68b8f5,#27618f) !important;
+    box-shadow:0 4px 0 #102b49, 0 7px 13px rgba(0,0,0,.3),
+               inset 0 1px 0 rgba(255,255,255,.24) !important;
+}}
+.st-key-add_files_popover button {{
+    width:39px !important; min-width:39px !important;
+    height:39px !important; min-height:39px !important;
+    padding:0 !important; border-radius:50% !important;
+    color:#d9efff !important; font-size:21px !important;
+    background:linear-gradient(145deg,#28516d,#172c43) !important;
+    border:1px solid #5a8cab !important;
+    box-shadow:0 4px 0 #09121d, 0 7px 13px rgba(0,0,0,.25) !important;
+}}
+[data-testid="stPopoverBody"] {{
+    background:#142238 !important; border:1px solid #3b5878 !important;
+    border-radius:15px !important;
+}}
+.stCaption {{ color:#9aadc5 !important; }}
+.stButton > button:focus {{ outline:none !important; }}
 
-    {agent_css}
+@media (max-width: 900px) {{
+    .main .block-container {{ padding:18px 16px 26px !important; }}
+    section[data-testid="stSidebar"] {{ min-width:285px !important; max-width:285px !important; }}
+    .welcome {{ padding:48px 10px 40px; }}
+    .welcome h1 {{ font-size:23px; }}
+}}
+</style>
+""", unsafe_allow_html=True)
 
-    /* Кнопки управления в панели */
-    [data-testid="stSidebar"] .stButton > button {{
-        min-height: 34px !important;
-        padding: 5px 8px !important;
-        border-radius: 10px !important;
-        font-size: 11px !important;
-        font-weight: 650 !important;
-        transition: filter .18s ease, transform .18s ease !important;
-    }}
-
-    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child button {{
-        background: #512D3B !important;
-        color: #F7E9ED !important;
-        border: 1px solid #98546A !important;
-    }}
-
-    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:last-child button {{
-        background: #24466D !important;
-        color: #EAF2FC !important;
-        border: 1px solid #477BB4 !important;
-    }}
-
-    [data-testid="stSidebar"] .stButton > button:hover {{
-        filter: brightness(1.15);
-        transform: translateY(-1px);
-    }}
-
-    /* Шапка: заголовок строго по центру, история отдельно справа */
-    .main-header {{
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 54px;
-        margin: 0 auto 38px;
-        width: 100%;
-    }}
-
-    .main-header h1 {{
-        margin: 0 !important;
-        color: #F0F4FB !important;
-        font-size: 31px !important;
-        line-height: 1.2 !important;
-        font-weight: 750 !important;
-        letter-spacing: .2px;
-        text-align: center;
-    }}
-
-    div[class*="st-key-history_toggle"] {{
-        position: absolute !important;
-        right: 0 !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        width: 40px !important;
-    }}
-
-    div[class*="st-key-history_toggle"] button {{
-        width: 38px !important;
-        min-width: 38px !important;
-        height: 38px !important;
-        min-height: 38px !important;
-        padding: 0 !important;
-        border-radius: 50% !important;
-        background: #1A2A41 !important;
-        color: #DCE8F8 !important;
-        border: 1px solid #3B587C !important;
-        font-size: 18px !important;
-        box-shadow: 0 4px 12px #02081366, inset 0 1px 0 #FFFFFF18 !important;
-    }}
-
-    div[class*="st-key-history_toggle"] button:hover {{
-        background: #263C59 !important;
-        border-color: #6D91C2 !important;
-    }}
-
-    /* Сообщения */
-    .message-row {{
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        margin: 0 0 15px;
-        width: 100%;
-    }}
-
-    .message-avatar {{
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid #49658C;
-        box-shadow: 0 4px 12px #02081366;
-    }}
-
-    .message-avatar svg {{
-        display: block;
-        width: 100%;
-        height: 100%;
-    }}
-
-    .message-avatar.user {{
-        border-color: #6F8FBD;
-    }}
-
-    .message-avatar.ai {{
-        border-color: #5878A8;
-    }}
-
-    [data-testid="stVerticalBlockBorderWrapper"] {{
-        background: #172337 !important;
-        border: 1px solid #2B3C55 !important;
-        border-radius: 14px !important;
-    }}
-
-    [data-testid="stVerticalBlockBorderWrapper"] p {{
-        color: #E7EDF7 !important;
-    }}
-
-    /* Код */
-    [data-testid="stCodeBlock"],
-    [data-testid="stCode"],
-    .stCodeBlock {{
-        background: #0A1220 !important;
-        border: 1px solid #293D59 !important;
-        border-radius: 11px !important;
-        overflow: hidden !important;
-    }}
-
-    [data-testid="stCodeBlock"] *,
-    [data-testid="stCode"] *,
-    .stCodeBlock * {{
-        background-color: #0A1220 !important;
-    }}
-
-    [data-testid="stCodeBlock"] pre,
-    [data-testid="stCodeBlock"] code,
-    [data-testid="stCode"] pre,
-    [data-testid="stCode"] code {{
-        color: #DCE8F8 !important;
-    }}
-
-    /* Поле ввода */
-    [data-testid="stBottom"],
-    [data-testid="stBottom"] > div {{
-        background: var(--page) !important;
-    }}
-
-    [data-testid="stChatInput"] {{
-        background: #172337 !important;
-        border: 1px solid #3A5273 !important;
-        border-radius: 15px !important;
-        box-shadow: 0 7px 22px #02081355 !important;
-    }}
-
-    [data-testid="stChatInput"] > div {{
-        background: #172337 !important;
-        border-radius: 15px !important;
-    }}
-
-    [data-testid="stChatInput"] textarea {{
-        background: transparent !important;
-        color: #F0F4FB !important;
-        caret-color: #79A4E2 !important;
-    }}
-
-    [data-testid="stChatInput"] textarea::placeholder {{
-        color: #91A0B7 !important;
-    }}
-
-    [data-testid="stChatInput"]:focus-within {{
-        border-color: #6B91C7 !important;
-        box-shadow: 0 0 0 2px #5B91D822, 0 7px 22px #02081355 !important;
-    }}
-
-    [data-testid="stChatInput"] button,
-    [data-testid="stChatInputSubmitButton"] {{
-        background: #315D91 !important;
-        color: #FFFFFF !important;
-        border: 1px solid #628BC0 !important;
-        border-radius: 50% !important;
-        box-shadow: 0 3px 9px #02081377, inset 0 1px 0 #FFFFFF22 !important;
-    }}
-
-    [data-testid="stChatInput"] button:hover,
-    [data-testid="stChatInputSubmitButton"]:hover {{
-        background: #3D70AA !important;
-    }}
-
-    hr {{
-        display: none !important;
-    }}
-
-    .stCaption {{
-        color: var(--muted) !important;
-    }}
-
-    @media (max-width: 850px) {{
-        .block-container {{
-            padding: 1.3rem 1rem 5rem !important;
-        }}
-        .main-header h1 {{
-            font-size: 25px !important;
-        }}
-        section[data-testid="stSidebar"] {{
-            min-width: 250px !important;
-            max-width: 250px !important;
-        }}
-    }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-# =====================================================
-# ОТОБРАЖЕНИЕ СООБЩЕНИЙ
-# =====================================================
-
-def display_message(content: str):
-    parts = re.split(r"(```[\w+-]*\n.*?```)", content, flags=re.S)
-
+# ============================================================
+# HELPERS
+# ============================================================
+def display_message(content: str) -> None:
+    """Render markdown and fenced code blocks without losing code formatting."""
+    parts = re.split(r"(```[\w+-]*\n.*?```)", str(content), flags=re.S)
     for part in parts:
         if part.startswith("```") and part.endswith("```"):
-            match = re.match(r"```([\w+-]*)\n(.*?)```", part, flags=re.S)
-
+            match = re.match(r"```([\w+-]*)\n(.*?)```", part, re.S)
             if match:
                 st.code(
                     match.group(2).rstrip("\n"),
@@ -508,162 +377,256 @@ def display_message(content: str):
             st.markdown(part)
 
 
-def render_message(role, content, department=None):
-    is_user = role == "user"
-    avatar_svg = USER_AVATAR if is_user else AI_AVATAR
-    avatar_class = "user" if is_user else "ai"
-
-    avatar_col, message_col = st.columns(
-        [0.65, 9.35],
-        gap="small",
-        vertical_alignment="top",
+def add_to_history(role: str, content: str, **metadata) -> None:
+    st.session_state.messages = append_message(
+        st.session_state.messages,
+        role=role,
+        content=content,
+        **metadata,
     )
-
-    with avatar_col:
-        st.markdown(
-            f"""
-            <div class="message-avatar {avatar_class}">
-                {avatar_svg}
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    with message_col:
-        with st.container(border=True):
-            if department and not is_user:
-                st.caption(DEPT_LABELS.get(department, department))
-
-            display_message(content)
+    save_history(st.session_state.messages)
 
 
-# =====================================================
-# SIDEBAR
-# =====================================================
+def read_text_attachment(uploaded_file) -> str:
+    """Read only common text/code formats; other formats are not falsely treated as parsed."""
+    suffix = Path(uploaded_file.name).suffix.lower()
+    text_extensions = {
+        ".txt", ".md", ".py", ".js", ".ts", ".jsx", ".tsx", ".html",
+        ".css", ".json", ".csv", ".xml", ".yaml", ".yml", ".sql", ".log",
+    }
+    if suffix not in text_extensions:
+        return f"[Прикреплён файл: {uploaded_file.name}. Содержимое этого формата автоматически не извлечено.]"
+    try:
+        raw = uploaded_file.getvalue()
+        decoded = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        decoded = raw.decode("utf-8", errors="replace")
+    except Exception as error:
+        return f"[Не удалось прочитать {uploaded_file.name}: {error}]"
+    return f"\n\n--- Файл: {uploaded_file.name} ---\n{decoded[:30000]}\n--- Конец файла ---"
 
-with st.sidebar:
+
+# ============================================================
+# FLOATING SIDEBAR PANEL
+# ============================================================
+if not st.session_state.sidebar_collapsed:
+    with st.sidebar:
+        with st.container(key="sidebar_panel"):
+            logo_col, title_col, collapse_col = st.columns([0.8, 2.1, 0.7], vertical_alignment="center")
+            with logo_col:
+                st.markdown(
+                    '<div class="brand-mark">'
+                    '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+                    '<defs><linearGradient id="markA" x1="0" y1="0" x2="1" y2="1">'
+                    '<stop offset="0" stop-color="#9be5ff"/><stop offset="1" stop-color="#6d9dff"/>'
+                    '</linearGradient><linearGradient id="markB" x1="0" y1="0" x2="1" y2="1">'
+                    '<stop offset="0" stop-color="#c0adff"/><stop offset="1" stop-color="#7b83ed"/>'
+                    '</linearGradient></defs>'
+                    '<path d="M8 11 L20 5 L32 11 L32 27 L20 34 L8 27 Z" fill="none" stroke="#dcecff" stroke-opacity=".78" stroke-width="1.7"/>'
+                    '<rect x="11" y="13" width="7" height="14" rx="3.5" fill="url(#markA)"/>'
+                    '<rect x="21" y="9" width="7" height="18" rx="3.5" fill="url(#markB)"/>'
+                    '<circle cx="20" cy="31" r="2.2" fill="#77d8d0"/>'
+                    '</svg></div>',
+                    unsafe_allow_html=True,
+                )
+            with title_col:
+                st.markdown('<div class="brand-name">AI Team</div>', unsafe_allow_html=True)
+            with collapse_col:
+                if st.button("‹", key="collapse_sidebar", help="Свернуть панель"):
+                    st.session_state.sidebar_collapsed = True
+                    st.rerun()
+
+            for agent in AGENTS:
+                selected = st.session_state.selected_agent == agent["key"]
+                marker = "●" if selected else "○"
+                label = f"{agent['name']}   {marker}\n{agent['role']}"
+                if st.button(
+                    label,
+                    key=f"agent_{agent['key']}",
+                    use_container_width=True,
+                ):
+                    st.session_state.selected_agent = agent["key"]
+                    st.rerun()
+
+            all_team_active = st.session_state.last_department == "both"
+            dot_class = "ok" if all_team_active else ""
+            st.markdown(
+                '<div class="team-status">'
+                '<svg class="heartbeat" viewBox="0 0 100 32" aria-hidden="true">'
+                '<polyline points="1,17 22,17 30,17 38,5 46,27 54,10 61,17 99,17" />'
+                '</svg>'
+                '<span>Команда в порядке</span>'
+                f'<span class="team-dot {dot_class}"></span>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+
+            reload_col, clear_col = st.columns(2, gap="small")
+            with reload_col:
+                if st.button("⟳", key="reload_app", help="Перезагрузить систему", use_container_width=True):
+                    try:
+                        import agents
+                        import crew
+                        import manager
+                        importlib.reload(agents)
+                        importlib.reload(crew)
+                        importlib.reload(manager)
+                        st.success("Модули перезагружены")
+                        st.rerun()
+                    except Exception as error:
+                        st.error(f"Ошибка перезагрузки: {type(error).__name__}: {error}")
+            with clear_col:
+                if st.button("⌫", key="clear_history", help="Очистить переписку", use_container_width=True):
+                    st.session_state.messages = []
+                    save_history([])
+                    st.rerun()
+else:
+    # Sidebar is hidden; this compact control restores it.
+    pass
+
+
+# ============================================================
+# MAIN HEADER: CENTERED TITLE + SEPARATE ROUND HISTORY BUTTON
+# ============================================================
+if st.session_state.sidebar_collapsed:
+    expand_col, title_col, history_col = st.columns([0.8, 5, 0.8], vertical_alignment="center")
+    with expand_col:
+        if st.button("›", key="expand_sidebar", help="Развернуть панель"):
+            st.session_state.sidebar_collapsed = False
+            st.rerun()
+else:
+    spacer_col, title_col, history_col = st.columns([1, 5, 1], vertical_alignment="center")
+
+with title_col:
+    st.markdown('<div class="main-brand">AI TEAM</div>', unsafe_allow_html=True)
+with history_col:
+    with st.popover("◷", key="history_button", help="История переписки"):
+        st.markdown("**История переписки**")
+        if st.session_state.messages:
+            for index, message in enumerate(st.session_state.messages, start=1):
+                speaker = "Вы" if message.get("role") == "user" else "AI Team"
+                preview = str(message.get("content", "")).strip().replace("\n", " ")
+                if len(preview) > 105:
+                    preview = preview[:102] + "..."
+                st.caption(f"{index}. {speaker}")
+                st.write(preview)
+        else:
+            st.caption("Сообщений пока нет.")
+
+
+# ============================================================
+# WELCOME / CHAT
+# ============================================================
+current_agent = KEY_TO_AGENT.get(
+    st.session_state.selected_agent,
+    AGENTS[0],
+)
+
+if not st.session_state.messages:
     st.markdown(
-        """
-        <div class="brand">
-            <div class="brand-mark">R</div>
-            <span class="brand-title">AI TEAM</span>
-        </div>
-        <div class="team-heading">Команда</div>
-        """,
+        '<div class="welcome">'
+        
+        '<h1>Привет! Твоя AI команда готова помочь</h1>'
+        '<p>Поставь задачу менеджеру, программисту или дизайнеру.</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        f'<div style="text-align:center;margin:12px 0 22px;color:#9eafc7;font-size:13px;">Диалог: {current_agent["name"]}</div>',
         unsafe_allow_html=True,
     )
 
-    for agent in AGENTS:
-        key = agent["key"]
-        st.button(
-            f"{agent['name']} · {agent['role']}",
-            key=f"select_{key}",
-            use_container_width=True,
-            on_click=lambda k=key: setattr(
-                st.session_state,
-                "selected_agent",
-                k,
-            ),
+for message_index, message in enumerate(st.session_state.messages):
+    role = message.get("role", "assistant")
+    if role == "user":
+        left_space, message_col = st.columns([3.2, 6.8], gap="small")
+        with message_col:
+            with st.container(key=f"message_user_{message_index}"):
+                st.caption("Вы")
+                display_message(message.get("content", ""))
+    else:
+        message_col, right_space = st.columns([6.8, 3.2], gap="small")
+        with message_col:
+            with st.container(key=f"message_assistant_{message_index}"):
+                if message.get("department"):
+                    st.caption(DEPT_LABELS.get(message["department"], message["department"]))
+                else:
+                    st.caption("AI Team")
+                display_message(message.get("content", ""))
+
+
+# ============================================================
+# COMPOSER: SEPARATE ROUND +, ROUNDED FIELD, 3D SEND ARROW
+# ============================================================
+plus_col, composer_col = st.columns([0.65, 9.35], vertical_alignment="bottom")
+with plus_col:
+    with st.popover("＋", key="add_files_popover", help="Добавить файл"):
+        uploaded_files = st.file_uploader(
+            "Выбери файлы",
+            accept_multiple_files=True,
+            key="chat_attachments",
+            label_visibility="collapsed",
+        )
+        if uploaded_files:
+            st.caption("Прикреплено: " + ", ".join(file.name for file in uploaded_files))
+
+with composer_col:
+    with st.form("message_form", clear_on_submit=True, border=False):
+        input_col, send_col = st.columns([9, 0.65], vertical_alignment="center")
+        with input_col:
+            prompt = st.text_input(
+                "Сообщение",
+                placeholder=current_agent["placeholder"],
+                label_visibility="collapsed",
+                key="message_input",
+            )
+        with send_col:
+            submitted = st.form_submit_button("➜", help="Отправить")
+
+if submitted:
+    uploaded_files = st.session_state.get("chat_attachments", []) or []
+    clean_prompt = (prompt or "").strip()
+
+    attachment_context = ""
+    if uploaded_files:
+        for uploaded_file in uploaded_files:
+            attachment_context += read_text_attachment(uploaded_file)
+
+    if clean_prompt or uploaded_files:
+        if not clean_prompt:
+            clean_prompt = "Изучи прикреплённые файлы и объясни их содержание."
+        full_prompt = clean_prompt + attachment_context
+
+        add_to_history(
+            "user",
+            clean_prompt + ("\n\nПрикреплены файлы: " + ", ".join(f.name for f in uploaded_files) if uploaded_files else ""),
+            status="ok",
         )
 
-    col1, col2 = st.columns(2)
-
-    with col1:
-        if st.button("Очистить", use_container_width=True):
-            st.session_state.messages = []
-            save_history([])
-            st.rerun()
-
-    with col2:
-        if st.button("Перезагрузка", use_container_width=True):
-            import agents
-            import crew
-            import manager
-
-            importlib.reload(agents)
-            importlib.reload(crew)
-            importlib.reload(manager)
-
-            st.rerun()
-
-
-# =====================================================
-# ТЕКУЩИЙ АГЕНТ И ШАПКА
-# =====================================================
-
-current_agent = KEY_TO_AGENT[st.session_state.selected_agent]
-
-st.markdown(
-    '<div class="main-header"><h1>AI TEAM</h1></div>',
-    unsafe_allow_html=True,
-)
-
-# Кнопка вынесена в отдельный узкий блок и визуально закреплена справа в шапке.
-history_spacer, history_button_col = st.columns([18, 1])
-with history_button_col:
-    if st.button("◷", key="history_toggle", help="Показать или скрыть историю"):
-        st.session_state.show_history = not st.session_state.show_history
-        st.rerun()
-
-
-# =====================================================
-# ИСТОРИЯ СООБЩЕНИЙ
-# =====================================================
-
-if st.session_state.show_history:
-    for message in st.session_state.messages:
-        render_message(
-            role=message["role"],
-            content=message["content"],
-            department=message.get("department"),
-        )
-
-
-# =====================================================
-# ПОЛЕ ВВОДА И ОТПРАВКА
-# =====================================================
-
-if prompt := st.chat_input(current_agent["placeholder"]):
-    st.session_state.messages = append_message(
-        st.session_state.messages,
-        role="user",
-        content=prompt,
-        status="ok",
-    )
-
-    render_message(
-        role="user",
-        content=prompt,
-    )
-
-    with st.spinner("Менеджер обрабатывает задачу..."):
         try:
             import manager
 
             answer, department = manager.ask_manager_with_meta(
-                st.session_state.messages
+                st.session_state.messages[:-1] + [
+                    {"role": "user", "content": full_prompt}
+                ]
             )
-
         except Exception as error:
             answer = f"Ошибка: {type(error).__name__}: {error}"
             department = "direct"
 
-    render_message(
-        role="assistant",
-        content=answer,
-        department=department,
-    )
+        st.session_state.last_department = department
+        try:
+            import manager
+            status = "error" if manager.is_error_message(answer) else "ok"
+        except Exception:
+            status = "ok"
 
-    import manager
-
-    status = "error" if manager.is_error_message(answer) else "ok"
-
-    st.session_state.messages = append_message(
-        st.session_state.messages,
-        role="assistant",
-        content=answer,
-        department=department,
-        status=status,
-    )
-
-    st.rerun()
+        add_to_history(
+            "assistant",
+            answer,
+            department=department,
+            status=status,
+        )
+        st.rerun()
