@@ -1,3 +1,6 @@
+import streamlit as st
+
+HTML = """
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -29,25 +32,23 @@
     overflow:hidden;
   }
 
-  /* ===== ВНЕШНЯЯ РАМКА С ОТСТУПАМИ ОТ КРАЁВ ===== */
   .app{
     height:100vh;
     padding:22px;
     display:flex;
-    align-items:center;      /* панель по центру по вертикали */
+    align-items:center;
     gap:26px;
   }
 
-  /* ===== ПАНЕЛЬ УПРАВЛЕНИЯ: компактная, по центру, без пустого поля ===== */
   .sidebar{
     width:276px;
     flex:0 0 276px;
-    height:auto;             /* не растянута сверху донизу */
-    align-self:center;       /* ближе к центру, не прилипает к сторонам */
+    height:auto;
+    align-self:center;
     background:linear-gradient(180deg,var(--panel) 0%, var(--panel-2) 100%);
     border:1px solid var(--stroke);
     border-radius:22px;
-    padding:18px 16px;       /* компактные внутренние отступы */
+    padding:18px 16px;
     display:flex;
     flex-direction:column;
     gap:0;
@@ -124,7 +125,6 @@
     box-shadow:0 0 10px var(--accent);
   }
 
-  /* ===== СТАТУС ===== */
   .status-row{
     margin-top:16px;
     padding-top:14px;
@@ -148,7 +148,6 @@
     box-shadow:0 0 10px var(--accent);
   }
 
-  /* ===== КНОПКИ ПЕРЕЗАГРУЗКА / КОРЗИНА ===== */
   .side-actions{
     margin-top:14px;
     display:flex;
@@ -178,7 +177,6 @@
   }
   .side-btn.trash:hover{background:rgba(255,90,110,.22);}
 
-  /* ===== ОСНОВНАЯ ОБЛАСТЬ ===== */
   .main{
     flex:1;
     min-width:0;
@@ -399,3 +397,6 @@
   </div>
 </body>
 </html>
+"""
+
+st.markdown(HTML, unsafe_allow_html=True)
