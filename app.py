@@ -57,261 +57,325 @@ if "last_department" not in st.session_state:
 
 
 # ============================================================
-# CSS — оформление интерфейса. Логика приложения ниже не меняется.
+# CSS — только оформление интерфейса
 # ============================================================
-sidebar_css = """
-section[data-testid="stSidebar"] {
-    width: 306px !important;
-    min-width: 306px !important;
-    max-width: 306px !important;
-    background: transparent !important;
-}
-"""
-if st.session_state.sidebar_collapsed:
-    sidebar_css = 'section[data-testid="stSidebar"] { display: none !important; }'
-
-composer_left = "50%" if st.session_state.sidebar_collapsed else "calc(50% + 153px)"
+sidebar_width = 310
+composer_left = "50%" if st.session_state.sidebar_collapsed else f"calc(50% + {sidebar_width // 2}px)"
 
 selected_agent_css = f"""
 .st-key-agent_{st.session_state.selected_agent} button {{
-    background: linear-gradient(115deg, #315c83 0%, #244766 55%, #263b59 100%) !important;
-    border-color: #83cafa !important;
-    box-shadow: 0 0 0 1px rgba(131,202,250,.22), 0 7px 18px rgba(42,135,187,.20), inset 0 1px 0 rgba(255,255,255,.15) !important;
+    background: linear-gradient(115deg, #315f89 0%, #264b70 56%, #243a59 100%) !important;
+    border-color: #91d2ff !important;
+    box-shadow: 0 0 0 1px rgba(145,210,255,.25), 0 8px 20px rgba(49,145,205,.23), inset 0 1px 0 rgba(255,255,255,.17) !important;
 }}
 """
 
-st.markdown(
-f"""
-<style>
-:root {{
+css = r"""
+:root {
   --text: #edf4ff;
-  --muted: #aabbd0;
-  --blue: #83cafa;
-  --teal: #73d8c7;
-  --violet: #b6a3ff;
-  --coral: #ff91a4;
-}}
+  --muted: #a8b9d0;
+  --blue: #77c8ff;
+  --teal: #72d8c5;
+  --violet: #a99cff;
+  --coral: #ff7593;
+}
 
-/* BACKGROUND: distinct but restrained cool tones */
-.stApp {{
+/* BACKGROUND: deep graphite-blue with separate cool accents */
+.stApp {
   background:
-    radial-gradient(ellipse at 55% 2%, rgba(43,116,167,.24) 0%, transparent 36%),
-    radial-gradient(ellipse at 91% 68%, rgba(113,83,165,.15) 0%, transparent 30%),
-    radial-gradient(ellipse at 8% 82%, rgba(34,129,123,.12) 0%, transparent 29%),
-    linear-gradient(130deg, #0a111c 0%, #111e2e 48%, #0c1624 100%) !important;
+    radial-gradient(ellipse at 53% 1%, rgba(47,119,174,.24) 0%, transparent 37%),
+    radial-gradient(ellipse at 93% 63%, rgba(120,83,176,.15) 0%, transparent 31%),
+    radial-gradient(ellipse at 8% 87%, rgba(35,142,132,.13) 0%, transparent 29%),
+    linear-gradient(132deg, #080e18 0%, #101d2d 48%, #0b1421 100%) !important;
   color: var(--text) !important;
-}}
-html, body, [class*="css"] {{ color: var(--text); }}
-header[data-testid="stHeader"] {{ background: transparent !important; }}
-[data-testid="stToolbar"] {{ right: 1rem; }}
+}
+html, body, [class*="css"] { color: var(--text); }
+header[data-testid="stHeader"] { background: transparent !important; }
+[data-testid="stToolbar"] { right: 1rem; }
 
-/* Real gap between sidebar and the working area */
-.main .block-container {{
+/* Main work area: real breathing room after the sidebar */
+.main .block-container {
   width: 100% !important;
-  max-width: 1420px !important;
-  padding: 28px 58px 150px 66px !important;
-}}
+  max-width: 1480px !important;
+  padding: 30px 62px 145px 68px !important;
+}
 
-{sidebar_css}
-section[data-testid="stSidebar"] > div:first-child {{
+/* Native sidebar is only a reserved rail; the panel itself floats separately */
+/* collapsed sidebar state */
+__SIDEBAR_STATE__
+section[data-testid="stSidebar"] {
+  width: 310px !important;
+  min-width: 310px !important;
+  max-width: 310px !important;
   background: transparent !important;
-  padding: 22px 13px !important;
-}}
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
-section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
-  min-height: calc(100vh - 44px) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
+  border: 0 !important;
+}
+section[data-testid="stSidebar"] > div:first-child {
+  width: 310px !important;
+  min-width: 310px !important;
   padding: 0 !important;
   background: transparent !important;
-}}
-.st-key-sidebar_panel {{
-  width: calc(100% - 12px) !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+  display: none !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  min-height: 100vh !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.st-key-sidebar_panel {
+  position: fixed !important;
+  top: 50% !important;
+  left: 20px !important;
+  transform: translateY(-50%) !important;
+  z-index: 1000 !important;
+  width: 270px !important;
+  min-width: 270px !important;
   max-width: 270px !important;
   height: auto !important;
   min-height: 0 !important;
-  max-height: calc(100vh - 76px) !important;
+  max-height: calc(100vh - 58px) !important;
   overflow-y: auto !important;
   box-sizing: border-box !important;
-  margin: auto !important;
-  padding: 15px 13px 13px !important;
-  border: 1px solid rgba(122,164,201,.38) !important;
-  border-radius: 20px !important;
+  margin: 0 !important;
+  padding: 16px 14px 14px !important;
+  border: 1px solid rgba(126,169,211,.44) !important;
+  border-radius: 22px !important;
   background:
-    radial-gradient(circle at 12% 0%, rgba(79,157,192,.17), transparent 43%),
-    radial-gradient(circle at 96% 100%, rgba(130,104,184,.12), transparent 38%),
-    linear-gradient(155deg, #1a2d43 0%, #15263a 56%, #111f30 100%) !important;
-  box-shadow: 0 16px 34px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.07) !important;
-}}
-.st-key-sidebar_panel [data-testid="stVerticalBlock"] {{ gap: .34rem !important; }}
-.st-key-sidebar_panel hr {{ display: none !important; }}
+    radial-gradient(circle at 12% 0%, rgba(79,158,203,.19), transparent 43%),
+    radial-gradient(circle at 95% 100%, rgba(137,103,195,.13), transparent 40%),
+    linear-gradient(155deg, #192d46 0%, #14263b 56%, #101c2d 100%) !important;
+  box-shadow: 0 19px 42px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.09) !important;
+}
+.st-key-sidebar_panel [data-testid="stVerticalBlock"] { gap: .36rem !important; }
+.st-key-sidebar_panel hr { display: none !important; }
 
-/* Abstract connected-nodes emblem, not a GTA-style letter or robot */
-.brand-mark {{
-  width: 43px; height: 43px; display: flex; align-items: center; justify-content: center;
-  flex: 0 0 43px; border-radius: 13px;
-  background: linear-gradient(145deg, #315b7a 0%, #24415e 60%, #1c3048 100%);
-  border: 1px solid rgba(143,204,231,.68);
-  box-shadow: 0 6px 15px rgba(0,0,0,.24), 0 0 15px rgba(88,173,205,.14), inset 0 1px 0 rgba(255,255,255,.17);
-}}
-.brand-mark svg {{ width: 28px; height: 28px; display: block; }}
-.brand-name {{ color: #f1f6ff; font-size: 16px; font-weight: 800; letter-spacing: 1.05px; }}
-.st-key-collapse_sidebar {{ display: flex !important; justify-content: flex-end !important; }}
-.st-key-collapse_sidebar button {{
-  width: 29px !important; min-width: 29px !important; height: 29px !important; min-height: 29px !important;
-  padding: 0 !important; border-radius: 50% !important; color: #c7e4f5 !important;
-  background: rgba(105,157,190,.14) !important; border: 1px solid rgba(139,190,218,.3) !important;
-}}
-.team-heading {{
-  color: #d6e6f5; font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
-  text-transform: uppercase; margin: 5px 3px 3px;
-}}
+/* Logo */
+.brand-mark {
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  flex: 0 0 44px; border-radius: 14px;
+  background: linear-gradient(145deg, #345d83 0%, #233f61 58%, #172b45 100%);
+  border: 1px solid rgba(151,205,239,.74);
+  box-shadow: 0 7px 17px rgba(0,0,0,.28), 0 0 17px rgba(88,173,221,.18), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.brand-mark svg { width: 30px; height: 30px; display: block; }
+.brand-name { color: #f1f6ff; font-size: 16px; font-weight: 820; letter-spacing: 1.05px; }
+.st-key-collapse_sidebar { display: flex !important; justify-content: flex-end !important; }
+.st-key-collapse_sidebar button {
+  width: 30px !important; min-width: 30px !important; height: 30px !important; min-height: 30px !important;
+  padding: 0 !important; border-radius: 50% !important; color: #cdeaff !important;
+  background: linear-gradient(145deg, #29496b, #192e49) !important;
+  border: 1px solid #587da2 !important;
+  box-shadow: 0 3px 0 #0a1420, 0 5px 10px rgba(0,0,0,.23) !important;
+}
+.team-heading {
+  color: #dce9f7; font-size: 11px; font-weight: 800; letter-spacing: 1.25px;
+  text-transform: uppercase; margin: 7px 3px 3px;
+}
 
-/* Agent controls: compact and distinct from the background */
-.st-key-agent_manager, .st-key-agent_dev, .st-key-agent_design {{ margin: 1px 0 !important; }}
-.st-key-agent_manager button, .st-key-agent_dev button, .st-key-agent_design button {{
-  width: 100% !important; min-height: 42px !important; height: auto !important;
+/* Agents: concise cards, each has its own status hue */
+.st-key-agent_manager, .st-key-agent_dev, .st-key-agent_design { margin: 1px 0 !important; }
+.st-key-agent_manager button, .st-key-agent_dev button, .st-key-agent_design button {
+  position: relative !important;
+  width: 100% !important; min-height: 43px !important; height: auto !important;
   display: flex !important; justify-content: flex-start !important; text-align: left !important;
-  white-space: pre-line !important; line-height: 1.25 !important;
-  padding: 7px 10px !important; border-radius: 11px !important;
+  white-space: pre-line !important; line-height: 1.27 !important;
+  padding: 8px 10px 8px 31px !important; border-radius: 12px !important;
   color: #edf5ff !important;
-  background: linear-gradient(112deg, #253c57 0%, #1e324a 60%, #1a2b41 100%) !important;
-  border: 1px solid #405d79 !important;
-  box-shadow: 0 3px 0 #0a1420, 0 5px 11px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  background: linear-gradient(112deg, #253c57 0%, #1e324a 60%, #192a40 100%) !important;
+  border: 1px solid #405b77 !important;
+  box-shadow: 0 3px 0 #0a1420, 0 5px 12px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.07) !important;
   font-size: 12.5px !important; font-weight: 650 !important;
   transition: transform .16s ease, border-color .16s ease, filter .16s ease !important;
-}}
-.st-key-agent_manager button:hover, .st-key-agent_dev button:hover, .st-key-agent_design button:hover {{
-  transform: translateY(-1px); border-color: #83cafa !important; filter: brightness(1.1);
-}}
-{selected_agent_css}
+}
+.st-key-agent_manager button::before, .st-key-agent_dev button::before, .st-key-agent_design button::before {
+  content: ""; position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  width: 7px; height: 7px; border-radius: 50%;
+}
+.st-key-agent_manager button::before { background: #63bdff; box-shadow: 0 0 8px rgba(99,189,255,.75); }
+.st-key-agent_dev button::before { background: #aa9bff; box-shadow: 0 0 8px rgba(170,155,255,.65); }
+.st-key-agent_design button::before { background: #65d4b4; box-shadow: 0 0 8px rgba(101,212,180,.65); }
+.st-key-agent_manager button:hover, .st-key-agent_dev button:hover, .st-key-agent_design button:hover {
+  transform: translateY(-1px); border-color: #85c8f2 !important; filter: brightness(1.1);
+}
+__SELECTED_AGENT_CSS__
 
-/* Indicator line uses teal; selection remains blue */
-.team-status {{ display: flex; align-items: center; gap: 8px; margin: 6px 2px 4px; padding: 5px 2px; color: #c7d9e9; font-size: 11.5px; font-weight: 650; }}
-.heartbeat {{ width: 38px; height: 16px; flex: 0 0 38px; overflow: visible; }}
-.heartbeat polyline {{ fill: none; stroke: #72d8c7; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 90; animation: pulseTrace 2s linear infinite; filter: drop-shadow(0 0 3px rgba(114,216,199,.46)); }}
-@keyframes pulseTrace {{ 0% {{stroke-dashoffset:90;opacity:.5;}} 45% {{opacity:1;}} 100% {{stroke-dashoffset:0;opacity:.75;}} }}
-.team-dot {{ width: 7px; height: 7px; border-radius: 50%; margin-left: auto; background: #7d90a5; }}
-.team-dot.ok {{ background: #77d6a9; box-shadow: 0 0 8px rgba(119,214,169,.55); }}
+/* Team status: animated blue pulse, green health indicator */
+.team-status { display: flex; align-items: center; gap: 8px; margin: 7px 2px 4px; padding: 6px 2px; color: #cbdbea; font-size: 11.5px; font-weight: 650; }
+.heartbeat { width: 39px; height: 17px; flex: 0 0 39px; overflow: visible; }
+.heartbeat polyline {
+  fill: none; stroke: #72c6ff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 90; animation: pulseTrace 2s linear infinite;
+  filter: drop-shadow(0 0 4px rgba(114,198,255,.58));
+}
+@keyframes pulseTrace { 0% {stroke-dashoffset:90;opacity:.5;} 45% {opacity:1;} 100% {stroke-dashoffset:0;opacity:.78;} }
+.team-dot { width: 7px; height: 7px; border-radius: 50%; margin-left: auto; background: #71849b; }
+.team-dot.ok { background: #71d7a8; box-shadow: 0 0 8px rgba(113,215,168,.66); }
 
-/* Small accent utility buttons */
-.st-key-reload_app, .st-key-clear_history {{ display: flex !important; justify-content: center !important; }}
-.st-key-reload_app button, .st-key-clear_history button {{
-  width: 34px !important; min-width: 34px !important; height: 32px !important; min-height: 32px !important;
-  padding: 0 !important; border-radius: 9px !important; font-size: 16px !important; font-weight: 750 !important;
+/* Compact, unmistakably accented refresh and delete */
+.st-key-reload_app, .st-key-clear_history { display: flex !important; justify-content: center !important; }
+.st-key-reload_app button, .st-key-clear_history button {
+  width: 35px !important; min-width: 35px !important; height: 33px !important; min-height: 33px !important;
+  padding: 0 !important; border-radius: 10px !important; font-size: 16px !important; font-weight: 750 !important;
   transition: transform .16s ease, filter .16s ease !important;
-}}
-.st-key-reload_app button {{ color: #b9edff !important; background: linear-gradient(145deg,#267b94,#194b64) !important; border: 1px solid #5cb5cb !important; box-shadow: 0 3px 0 #0c2633, 0 5px 10px rgba(0,0,0,.22) !important; }}
-.st-key-clear_history button {{ color: #ffd8df !important; background: linear-gradient(145deg,#984d64,#65364c) !important; border: 1px solid #d17d91 !important; box-shadow: 0 3px 0 #321b29, 0 5px 10px rgba(0,0,0,.22) !important; }}
-.st-key-reload_app button:hover, .st-key-clear_history button:hover {{ transform: translateY(-1px); filter: brightness(1.12); }}
+}
+.st-key-reload_app button {
+  color: #c0efff !important; background: linear-gradient(145deg,#287c9d,#17475f) !important;
+  border: 1px solid #61bed9 !important; box-shadow: 0 3px 0 #0c2634, 0 5px 11px rgba(0,0,0,.23) !important;
+}
+.st-key-clear_history button {
+  color: #ffd9e0 !important; background: linear-gradient(145deg,#a34c68,#6b354c) !important;
+  border: 1px solid #e0839a !important; box-shadow: 0 3px 0 #321b29, 0 5px 11px rgba(0,0,0,.23) !important;
+}
+.st-key-reload_app button:hover, .st-key-clear_history button:hover { transform: translateY(-1px); filter: brightness(1.13); }
 
-/* Centered AI TEAM title. History is a separate fixed circular button. */
-.main-brand {{
-  display: block; width: 100%; text-align: center;
-  color: #f2f7ff; font-size: 27px; line-height: 1.2; font-weight: 850;
-  letter-spacing: 2.4px; padding: 8px 0 9px; margin: 0 auto 31px;
-  text-shadow: 0 3px 19px rgba(104,174,220,.2);
-}}
-.st-key-history_button {{
-  position: fixed !important; top: 62px !important; right: 24px !important;
-  z-index: 1005 !important; width: 38px !important; height: 38px !important;
-  margin: 0 !important; display: flex !important; justify-content: center !important;
-}}
-.st-key-history_button > div {{ width: 38px !important; }}
-.st-key-history_button button {{
+/* Centered top title panel */
+.main-brand {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 58px; box-sizing: border-box;
+  margin: 2px 0 30px; padding: 10px 58px;
+  border: 1px solid rgba(90,125,166,.48); border-radius: 24px;
+  color: #f0f6ff; font-size: 23px; line-height: 1.2; font-weight: 820;
+  letter-spacing: 1.5px; text-align: center;
+  background: linear-gradient(110deg, rgba(20,31,50,.94), rgba(12,19,33,.96) 65%, rgba(20,26,47,.92));
+  box-shadow: 0 9px 24px rgba(0,0,0,.23), inset 0 1px 0 rgba(255,255,255,.06);
+  text-shadow: 0 3px 18px rgba(108,184,235,.2);
+}
+.main-brand::before {
+  content: ""; position: absolute; left: 27px; top: 50%; transform: translateY(-50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #61c7ff;
+  box-shadow: 0 0 8px #61c7ff, 0 0 17px rgba(97,199,255,.62);
+}
+.main-brand::after {
+  content: ""; position: absolute; right: 0; top: 0; width: 19%; height: 100%;
+  border-right: 1px solid rgba(111,159,207,.24); border-radius: 0 24px 24px 0;
+  pointer-events: none;
+}
+
+/* History: a standalone small circle at the far right, not part of the title */
+.st-key-expand_sidebar {
+  position: fixed !important; top: 41px !important; left: 20px !important;
+  z-index: 1100 !important; width: 37px !important; height: 37px !important; margin: 0 !important;
+}
+.st-key-expand_sidebar button {
   width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important;
-  padding: 0 !important; border-radius: 50% !important; color: #e6f4ff !important; font-size: 16px !important;
-  background: linear-gradient(145deg,#3a7192,#234560 75%) !important;
-  border: 1px solid #83b8d6 !important;
-  box-shadow: 0 3px 0 #0b1723, 0 6px 12px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.18) !important;
-}}
-.st-key-history_button button:hover {{ transform: translateY(-1px); filter: brightness(1.12); }}
-.st-key-history_panel {{
-  position: fixed !important; top: 106px !important; right: 24px !important;
-  z-index: 1004 !important; width: min(340px, calc(100vw - 36px)) !important;
-  max-height: 65vh !important; overflow-y: auto !important;
-  padding: 14px 15px !important; border-radius: 15px !important;
-  border: 1px solid #486783 !important;
-  background: linear-gradient(150deg,#1b3048,#122236) !important;
-  box-shadow: 0 15px 38px rgba(0,0,0,.4) !important;
-}}
+  padding: 0 !important; border-radius: 50% !important; color: #e7f5ff !important; font-size: 18px !important;
+  background: linear-gradient(145deg,#3a7197,#203f5d 75%) !important;
+  border: 1px solid #82b8d8 !important;
+  box-shadow: 0 3px 0 #0b1723, 0 7px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.19) !important;
+}
+.st-key-history_button {
+  position: fixed !important; top: 41px !important; right: 25px !important;
+  z-index: 1100 !important; width: 37px !important; height: 37px !important; margin: 0 !important;
+}
+.st-key-history_button button {
+  width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important;
+  padding: 0 !important; border-radius: 50% !important; color: #e7f5ff !important; font-size: 16px !important;
+  background: linear-gradient(145deg,#3a7197,#203f5d 75%) !important;
+  border: 1px solid #82b8d8 !important;
+  box-shadow: 0 3px 0 #0b1723, 0 7px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.19) !important;
+}
+.st-key-history_button button:hover { transform: translateY(-1px); filter: brightness(1.13); }
+.st-key-history_panel {
+  position: fixed !important; top: 87px !important; right: 25px !important;
+  z-index: 1099 !important; width: min(340px, calc(100vw - 36px)) !important;
+  max-height: 62vh !important; overflow-y: auto !important;
+  padding: 13px 15px !important; border-radius: 16px !important;
+  border: 1px solid #4c6d8b !important;
+  background: linear-gradient(150deg,#1b3049,#122237) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.42) !important;
+}
 
-/* Welcome: keep the main heading, remove the small secondary line */
-.welcome {{ text-align: center; padding: 67px 18px 50px; margin: 0 auto 18px; }}
-.welcome h1 {{ color: #f0f6ff; font-size: 31px; font-weight: 750; margin: 0; letter-spacing: .1px; }}
-.welcome p {{ display: none !important; }}
+/* Empty state: no duplicated AI TEAM title and no small "ready" subtitle */
+.welcome { text-align: center; padding: 52px 18px 38px; margin: 0 auto 18px; }
+.welcome-mark { width: 82px; height: 82px; margin: 0 auto 17px; display:flex; align-items:center; justify-content:center; }
+.welcome-mark svg { width: 78px; height: 78px; filter: drop-shadow(0 0 17px rgba(103,174,237,.34)); }
+.welcome h1 { color: #eef5ff; font-size: 30px; font-weight: 740; margin: 0; }
+.welcome p { display: none !important; }
 
-/* Message cards retain their existing content and behavior */
-[data-testid="stChatMessage"] {{
-  background: linear-gradient(145deg,rgba(30,50,73,.97),rgba(18,33,51,.98)) !important;
-  border: 1px solid #405d79 !important; border-radius: 16px !important;
+/* Message cards: user and assistant have separate blue tones */
+[data-testid="stChatMessage"] {
+  background: linear-gradient(145deg,rgba(29,49,73,.97),rgba(17,32,51,.98)) !important;
+  border: 1px solid #405e7c !important; border-radius: 16px !important;
   padding: 13px 16px !important; margin: 0 0 12px !important;
-  box-shadow: 0 7px 17px rgba(0,0,0,.17), inset 0 1px 0 rgba(255,255,255,.04) !important;
-}}
-[class*="st-key-message_user_"] {{
-  background: linear-gradient(135deg,rgba(35,75,107,.96),rgba(25,49,74,.98)) !important;
-  border: 1px solid #507fa5 !important; border-radius: 15px !important;
+  box-shadow: 0 7px 17px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+[class*="st-key-message_user_"] {
+  background: linear-gradient(135deg,rgba(37,77,112,.98),rgba(24,50,78,.99)) !important;
+  border: 1px solid #5687b2 !important; border-radius: 15px !important;
+  padding: 11px 14px !important; box-shadow: 0 6px 16px rgba(0,0,0,.18) !important;
+}
+[class*="st-key-message_assistant_"] {
+  background: linear-gradient(135deg,rgba(29,47,70,.98),rgba(17,31,49,.99)) !important;
+  border: 1px solid #405c78 !important; border-radius: 15px !important;
   padding: 11px 14px !important; box-shadow: 0 6px 16px rgba(0,0,0,.17) !important;
-}}
-[class*="st-key-message_assistant_"] {{
-  background: linear-gradient(135deg,rgba(29,48,70,.98),rgba(18,32,49,.99)) !important;
-  border: 1px solid #405b77 !important; border-radius: 15px !important;
-  padding: 11px 14px !important; box-shadow: 0 6px 16px rgba(0,0,0,.16) !important;
-}}
-[class*="st-key-message_user_"] p, [class*="st-key-message_assistant_"] p {{ color: #edf4ff !important; }}
-[data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre, [data-testid="stCodeBlock"] code {{ background: #0a1522 !important; color: #dcecff !important; }}
-[data-testid="stCodeBlock"] {{ border: 1px solid #3b5c78 !important; border-radius: 11px !important; }}
+}
+[class*="st-key-message_user_"] p, [class*="st-key-message_assistant_"] p { color: #edf4ff !important; }
+[data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre, [data-testid="stCodeBlock"] code { background: #091522 !important; color: #dcecff !important; }
+[data-testid="stCodeBlock"] { border: 1px solid #3d5e7d !important; border-radius: 11px !important; }
 
-/* Composer: centered in the available main area, with enough bottom/side gap */
-.st-key-composer_bar {{
-  position: fixed !important; left: {composer_left} !important; bottom: 22px !important;
-  transform: translateX(-50%) !important; width: min(1060px, calc(100vw - 380px)) !important;
-  z-index: 1002 !important; margin: 0 !important; padding: 0 !important;
-}}
-.st-key-composer_bar [data-testid="stHorizontalBlock"] {{ align-items: center !important; gap: 10px !important; }}
-.st-key-composer_bar [data-testid="stColumn"] {{ min-width: 0 !important; }}
-.st-key-message_form {{
+/* Composer: fixed at bottom center of the main work area, with compact controls */
+.st-key-composer_bar {
+  position: fixed !important; left: __COMPOSER_LEFT__ !important; bottom: 22px !important;
+  transform: translateX(-50%) !important; width: min(1080px, calc(100vw - 370px)) !important;
+  z-index: 1050 !important; margin: 0 !important; padding: 0 !important;
+}
+.st-key-composer_bar [data-testid="stHorizontalBlock"] { align-items: center !important; gap: 10px !important; }
+.st-key-composer_bar [data-testid="stColumn"] { min-width: 0 !important; }
+.st-key-message_form {
   margin: 0 !important; padding: 6px 8px !important;
-  border: 1px solid #557d9e !important; border-radius: 17px !important;
-  background: linear-gradient(110deg,#213b56 0%,#192e45 56%,#202b46 100%) !important;
-  box-shadow: 0 4px 0 #0b1723, 0 9px 21px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08) !important;
-}}
-.st-key-message_form [data-testid="stTextInput"] input {{
+  border: 1px solid #587f9f !important; border-radius: 17px !important;
+  background: linear-gradient(110deg,#203a56 0%,#192d45 57%,#222d49 100%) !important;
+  box-shadow: 0 4px 0 #0b1723, 0 9px 21px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.09) !important;
+}
+.st-key-message_form [data-testid="stTextInput"] input {
   min-height: 38px; border: 0 !important; color: #f2f7ff !important;
   background: transparent !important; box-shadow: none !important; font-size: 13.5px !important;
-}}
-.st-key-message_form [data-testid="stTextInput"] input::placeholder {{ color: #b2c5d9 !important; }}
-.st-key-message_form [data-testid="stTextInput"] label {{ display: none !important; }}
+}
+.st-key-message_form [data-testid="stTextInput"] input::placeholder { color: #b2c5d9 !important; }
+.st-key-message_form [data-testid="stTextInput"] label { display: none !important; }
 .st-key-message_form [data-testid="stFormSubmitButton"] button,
-.st-key-add_files_popover button {{
+.st-key-add_files_popover button {
   width: 35px !important; min-width: 35px !important; height: 35px !important; min-height: 35px !important;
   padding: 0 !important; border-radius: 50% !important; font-size: 18px !important; font-weight: 750 !important;
   transition: transform .16s ease, filter .16s ease !important;
-}}
-.st-key-message_form [data-testid="stFormSubmitButton"] button {{
+}
+.st-key-message_form [data-testid="stFormSubmitButton"] button {
   color: #fff !important; background: linear-gradient(145deg,#78c9f2,#347eaa) !important;
   border: 1px solid #a6dcf5 !important; box-shadow: 0 3px 0 #143a54, 0 6px 11px rgba(0,0,0,.25) !important;
-}}
-.st-key-add_files_popover button {{
+}
+.st-key-add_files_popover button {
   color: #d3fff5 !important; background: linear-gradient(145deg,#2b8d84,#1b5b60) !important;
   border: 1px solid #6bcabe !important; box-shadow: 0 3px 0 #10353a, 0 6px 11px rgba(0,0,0,.22) !important;
-}}
-.st-key-message_form [data-testid="stFormSubmitButton"] button:hover, .st-key-add_files_popover button:hover {{ transform: translateY(-1px); filter: brightness(1.12); }}
-[data-testid="stPopoverBody"] {{ background: #172b40 !important; border: 1px solid #466681 !important; border-radius: 14px !important; }}
-.stCaption {{ color: #a9bdd1 !important; }}
+}
+.st-key-message_form [data-testid="stFormSubmitButton"] button:hover, .st-key-add_files_popover button:hover { transform: translateY(-1px); filter: brightness(1.12); }
+[data-testid="stPopoverBody"] { background: #172b40 !important; border: 1px solid #466681 !important; border-radius: 14px !important; }
+.stCaption { color: #a9bdd1 !important; }
 
-@media (max-width: 900px) {{
-  section[data-testid="stSidebar"] {{ width: 286px !important; min-width: 286px !important; max-width: 286px !important; }}
-  .main .block-container {{ padding: 18px 18px 130px !important; }}
-  .st-key-composer_bar {{ left: 50% !important; width: calc(100vw - 36px) !important; bottom: 12px !important; }}
-  .st-key-history_button {{ top: 12px !important; right: 12px !important; }}
-  .st-key-history_panel {{ top: 55px !important; right: 12px !important; }}
-  .welcome {{ padding: 48px 10px 35px; }}
-  .welcome h1 {{ font-size: 25px; }}
-}}
-</style>
-""", unsafe_allow_html=True)
+@media (max-width: 900px) {
+  section[data-testid="stSidebar"] { width: 286px !important; min-width: 286px !important; max-width: 286px !important; }
+  section[data-testid="stSidebar"] > div:first-child { width: 286px !important; min-width: 286px !important; }
+  .st-key-sidebar_panel { left: 12px !important; width: 258px !important; min-width: 258px !important; max-width: 258px !important; }
+  .main .block-container { padding: 18px 18px 130px !important; }
+  .st-key-composer_bar { left: 50% !important; width: calc(100vw - 36px) !important; bottom: 12px !important; }
+  .st-key-history_button { top: 12px !important; right: 12px !important; }
+  .st-key-expand_sidebar { top: 12px !important; left: 12px !important; }
+  .st-key-history_panel { top: 55px !important; right: 12px !important; }
+  .main-brand { min-height: 52px; margin-bottom: 24px; font-size: 20px; }
+  .welcome { padding: 42px 10px 30px; }
+}
+"""
+
+sidebar_state_css = (
+    'section[data-testid="stSidebar"] { display: none !important; }'
+    if st.session_state.sidebar_collapsed else ""
+)
+css = css.replace("__SIDEBAR_STATE__", sidebar_state_css)
+css = css.replace("__SELECTED_AGENT_CSS__", selected_agent_css)
+css = css.replace("__COMPOSER_LEFT__", composer_left)
+st.markdown(f"<style>\n{css}\n</style>", unsafe_allow_html=True)
 
 
 # ============================================================
@@ -371,20 +435,17 @@ if not st.session_state.sidebar_collapsed:
             logo_col, title_col, collapse_col = st.columns([0.8, 2.1, 0.7], vertical_alignment="center")
             with logo_col:
                 st.markdown(
-                    '<div class="brand-mark">'
-                    '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-                    '<defs><linearGradient id="teamMark" x1="0" y1="0" x2="1" y2="1">'
-                    '<stop offset="0" stop-color="#b7edff"/><stop offset=".55" stop-color="#78c9f1"/><stop offset="1" stop-color="#b1a1ff"/>'
-                    '</linearGradient></defs>'
-                    '<path d="M11 12.5 20 8l9 4.5v14L20 32l-9-5.5z" fill="none" stroke="url(#teamMark)" stroke-width="1.7" opacity=".9"/>'
-                    '<path d="M13.5 20h13M20 12.5v15" stroke="url(#teamMark)" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>'
-                    '<circle cx="13.5" cy="20" r="4" fill="#68c9d2" stroke="#d5faff" stroke-width="1.1"/>'
-                    '<circle cx="26.5" cy="20" r="4" fill="#9b93ed" stroke="#ece8ff" stroke-width="1.1"/>'
-                    '<circle cx="20" cy="12.5" r="4" fill="#79bdf0" stroke="#e2f5ff" stroke-width="1.1"/>'
-                    '<circle cx="20" cy="27.5" r="4" fill="#65c6a9" stroke="#dffff3" stroke-width="1.1"/>'
-                    '</svg></div>',
-                    unsafe_allow_html=True,
-                )
+                '<div class="brand-mark">'
+                '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+                '<defs><linearGradient id="metalR" x1="0" y1="0" x2="1" y2="1">'
+                '<stop offset="0" stop-color="#f1fbff"/><stop offset=".32" stop-color="#a9dfff"/>'
+                '<stop offset=".68" stop-color="#649bd5"/><stop offset="1" stop-color="#e2eaff"/>'
+                '</linearGradient></defs>'
+                '<path d="M9 9h21c7 0 11 3.6 11 9.1 0 5.2-3.5 8.3-9.7 9.2L42 40H29.5L20 28.4h-4.1L13.4 40H3.5L9 9Zm8.3 7.7-1.2 4.4h12.3c2.9 0 4.4-.9 4.4-2.5 0-1.3-1.3-1.9-4-1.9H17.3Z" fill="url(#metalR)" stroke="#c8e8ff" stroke-width=".7" stroke-linejoin="round"/>'
+                '<path d="m23 29 8.6 10.8" stroke="#7baddf" stroke-width="1.2" opacity=".9"/>'
+                '</svg></div>',
+                unsafe_allow_html=True,
+            )
             with title_col:
                 st.markdown('<div class="brand-name">AI Team</div>', unsafe_allow_html=True)
             with collapse_col:
@@ -399,8 +460,7 @@ if not st.session_state.sidebar_collapsed:
 
             for agent in AGENTS:
                 selected = st.session_state.selected_agent == agent["key"]
-                marker = "●" if selected else "○"
-                label = f"{agent['name']}   {marker}\n{agent['role']}"
+                label = f"{agent['name']}\n{agent['role']}"
                 if st.button(
                     label,
                     key=f"agent_{agent['key']}",
@@ -442,8 +502,9 @@ if not st.session_state.sidebar_collapsed:
                     save_history([])
                     st.rerun()
 else:
-    # Sidebar is hidden; this compact control restores it.
-    pass
+    if st.button("›", key="expand_sidebar", help="Развернуть панель"):
+        st.session_state.sidebar_collapsed = False
+        st.rerun()
 
 
 # ============================================================
@@ -484,14 +545,16 @@ current_agent = KEY_TO_AGENT.get(
 if not st.session_state.messages:
     st.markdown(
         '<div class="welcome">'
-        
-        '<h1>AI TEAM</h1>'
+        '<div class="welcome-mark">'
+        '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<defs><linearGradient id="heroR" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0" stop-color="#f1fbff"/><stop offset=".32" stop-color="#a9dfff"/>'
+        '<stop offset=".68" stop-color="#649bd5"/><stop offset="1" stop-color="#e2eaff"/>'
+        '</linearGradient></defs>'
+        '<path d="M9 9h21c7 0 11 3.6 11 9.1 0 5.2-3.5 8.3-9.7 9.2L42 40H29.5L20 28.4h-4.1L13.4 40H3.5L9 9Zm8.3 7.7-1.2 4.4h12.3c2.9 0 4.4-.9 4.4-2.5 0-1.3-1.3-1.9-4-1.9H17.3Z" fill="url(#heroR)" stroke="#c8e8ff" stroke-width=".7" stroke-linejoin="round"/>'
+        '</svg></div>'
+        '<h1>Привет!</h1>'
         '</div>',
-        unsafe_allow_html=True,
-    )
-else:
-    st.markdown(
-        f'<div style="text-align:center;margin:12px 0 22px;color:#9eafc7;font-size:13px;">Диалог: {current_agent["name"]}</div>',
         unsafe_allow_html=True,
     )
 
