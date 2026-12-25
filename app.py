@@ -55,6 +55,20 @@ if "selected_agent" not in st.session_state:
 if "active_agents" not in st.session_state:
     st.session_state.active_agents = []
 
+if "agent_status" not in st.session_state:
+    st.session_state.agent_status = {
+        "manager": "ready",
+        "dev": "ready",
+        "design": "ready",
+    }
+
+if "agent_status" not in st.session_state:
+    st.session_state.agent_status = {
+        "manager": "ready",
+        "dev": "ready",
+        "design": "ready",
+    }
+
 
 # =====================================================
 # SVG АВАТАРЫ
@@ -114,6 +128,15 @@ for agent in AGENTS:
     key = agent["key"]
     color = agent["color"]
     selected = st.session_state.selected_agent == key
+    status = st.session_state.agent_status.get(key, "ready")
+
+    status_colors = {
+        "ready": "#22C55E",
+        "working": "#F59E0B",
+        "error": "#EF4444",
+    }
+
+    status_color = status_colors.get(status, "#EF4444")
 
     if selected:
         radio_background = (
@@ -180,20 +203,21 @@ for agent in AGENTS:
     }}
 
 
-    /* СЕРЫЙ ИНДИКАТОР */
+    /* ИНДИКАТОР СОСТОЯНИЯ */
 
-    [class*="st-key-select_{key}"] button::after {{
-        content: "";
-        position: absolute;
-        left: 13px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: #64748B;
-        box-shadow: 0 0 5px #64748B66;
-        pointer-events: none;
+[class*="st-key-select_{key}"] button::after {{
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: {status_color};
+    box-shadow: 0 0 7px {status_color},
+                0 0 13px {status_color}88;
+    pointer-events: none;
     }}
 
     [class*="st-key-select_{key}"] button:hover {{
@@ -582,6 +606,36 @@ hr {{
 """, unsafe_allow_html=True)
 
 
+def render_agent_statuses():
+    rules = []
+
+    colors = {
+        "ready": "#22C55E",
+        "working": "#F59E0B",
+        "error": "#EF4444",
+    }
+
+    for agent in AGENTS:
+        key = agent["key"]
+        status = st.session_state.agent_status.get(key, "ready")
+        color = colors.get(status, "#EF4444")
+
+        rules.append(f"""
+            [class*="st-key-select_{key}"] button::after {{
+                background: {color} !important;
+                box-shadow: 0 0 7px {color},
+                            0 0 13px {color}88 !important;
+            }}
+        """)
+
+    st.markdown(
+        "<style>" + "".join(rules) + "</style>",
+        unsafe_allow_html=True,
+    )
+
+
+render_agent_statuses()
+
 # =====================================================
 # ОТОБРАЖЕНИЕ СООБЩЕНИЙ
 # =====================================================
@@ -759,6 +813,14 @@ if prompt := st.chat_input(current_agent["placeholder"]):
         content=prompt,
     )
 
+    st.session_state.agent_status = {
+    "manager": "working",
+    "dev": "ready",
+    "design": "ready",
+}
+
+render_agent_statuses()
+    
     with st.spinner("Менеджер обрабатывает задачу..."):
 
         try:
