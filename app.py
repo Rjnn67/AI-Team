@@ -801,6 +801,14 @@ for message in st.session_state.messages:
 
 if prompt := st.chat_input(current_agent["placeholder"]):
 
+    st.session_state.agent_status = {
+        "manager": "working",
+        "dev": "ready",
+        "design": "ready",
+    }
+
+    render_agent_statuses()
+
     st.session_state.messages = append_message(
         st.session_state.messages,
         role="user",
@@ -813,16 +821,7 @@ if prompt := st.chat_input(current_agent["placeholder"]):
         content=prompt,
     )
 
-    st.session_state.agent_status = {
-    "manager": "working",
-    "dev": "ready",
-    "design": "ready",
-}
-
-render_agent_statuses()
-    
     with st.spinner("Менеджер обрабатывает задачу..."):
-
         try:
             import manager
 
@@ -834,15 +833,28 @@ render_agent_statuses()
             answer = f"Ошибка: {type(error).__name__}: {error}"
             department = "direct"
 
+    import manager
+
+    status = "error" if manager.is_error_message(answer) else "ok"
+
+    if status == "error":
+        st.session_state.agent_status["manager"] = "error"
+    else:
+        st.session_state.agent_status["manager"] = "ready"
+
+        if department in ("programmer", "both"):
+            st.session_state.agent_status["dev"] = "ready"
+
+        if department in ("designer", "both"):
+            st.session_state.agent_status["design"] = "ready"
+
+    render_agent_statuses()
+
     render_message(
         role="assistant",
         content=answer,
         department=department,
     )
-
-    import manager
-
-    status = "error" if manager.is_error_message(answer) else "ok"
 
     st.session_state.messages = append_message(
         st.session_state.messages,
