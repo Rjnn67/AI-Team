@@ -604,22 +604,33 @@ hr {{
 
 /* КРУГЛАЯ КНОПКА СВОРАЧИВАНИЯ SIDEBAR */
 
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapsedControl"] {{
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: flex !important;
+}}
+
 [data-testid="stSidebarCollapseButton"] button,
 [data-testid="stSidebarCollapsedControl"] button {{
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     color: #FFFFFF !important;
 
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    min-height: 42px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
 
+    padding: 0 !important;
     border: 1px solid #C084FC !important;
     border-radius: 50% !important;
 
+    opacity: 1 !important;
+    visibility: visible !important;
+
     box-shadow:
         0 0 8px #A855F766,
-        0 0 16px #A855F744 !important;
+        0 0 14px #A855F744 !important;
 
     transition: all 0.2s ease !important;
 }}
@@ -630,6 +641,8 @@ hr {{
 [data-testid="stSidebarCollapsedControl"] button svg {{
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
+    width: 17px !important;
+    height: 17px !important;
 }}
 
 /* НАВЕДЕНИЕ */
@@ -638,11 +651,9 @@ hr {{
 [data-testid="stSidebarCollapsedControl"] button:hover {{
     background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
     border-color: #E9D5FF !important;
-
     box-shadow:
         0 0 10px #A855F7,
-        0 0 22px #A855F799 !important;
-
+        0 0 18px #A855F799 !important;
     transform: scale(1.08);
 }}
 
