@@ -46,6 +46,10 @@ DEPT_LABELS = {
 }
 
 
+# =====================================================
+# СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+# =====================================================
+
 if "messages" not in st.session_state:
     st.session_state.messages = load_history()
 
@@ -62,12 +66,38 @@ if "agent_status" not in st.session_state:
         "design": "ready",
     }
 
-if "agent_status" not in st.session_state:
-    st.session_state.agent_status = {
-        "manager": "ready",
-        "dev": "ready",
-        "design": "ready",
+
+# =====================================================
+# ФУНКЦИЯ ИНДИКАТОРОВ АГЕНТОВ
+# =====================================================
+
+def render_agent_statuses():
+    status_colors = {
+        "ready": "#22C55E",
+        "working": "#F59E0B",
+        "error": "#EF4444",
     }
+
+    rules = []
+
+    for agent in AGENTS:
+        key = agent["key"]
+        status = st.session_state.agent_status.get(key, "ready")
+        color = status_colors.get(status, "#EF4444")
+
+        rules.append(f"""
+        [class*="st-key-select_{key}"] button::after {{
+            background: {color} !important;
+            box-shadow:
+                0 0 7px {color},
+                0 0 13px {color}88 !important;
+        }}
+        """)
+
+    st.markdown(
+        "<style>" + "".join(rules) + "</style>",
+        unsafe_allow_html=True,
+    )
 
 
 # =====================================================
@@ -84,11 +114,9 @@ USER_AVATAR = """
     </defs>
     <rect width="48" height="48" rx="13" fill="url(#userGradient)"/>
     <circle cx="24" cy="17" r="8" fill="#FFFFFF"/>
-    <path d="M9 42c1-9 7-14 15-14s14 5 15 14"
-          fill="#FFFFFF"/>
+    <path d="M9 42c1-9 7-14 15-14s14 5 15 14" fill="#FFFFFF"/>
     <circle cx="24" cy="17" r="8" fill="#FCE7F3"/>
-    <path d="M16 18c0-6 3-10 8-10s8 4 8 10"
-          fill="#FFFFFF"/>
+    <path d="M16 18c0-6 3-10 8-10s8 4 8 10" fill="#FFFFFF"/>
 </svg>
 """
 
@@ -104,10 +132,8 @@ AI_AVATAR = """
     <path d="M24 5v6" stroke="#FFFFFF" stroke-width="2.5"
           stroke-linecap="round"/>
     <circle cx="24" cy="5" r="3" fill="#67E8F9"/>
-    <rect x="7" y="12" width="34" height="29" rx="10"
-          fill="#F8FAFC"/>
-    <rect x="12" y="19" width="24" height="14" rx="5"
-          fill="#312E81"/>
+    <rect x="7" y="12" width="34" height="29" rx="10" fill="#F8FAFC"/>
+    <rect x="12" y="19" width="24" height="14" rx="5" fill="#312E81"/>
     <circle cx="18" cy="26" r="3" fill="#67E8F9"/>
     <circle cx="30" cy="26" r="3" fill="#67E8F9"/>
     <path d="M19 36h10" stroke="#7C3AED" stroke-width="3"
@@ -180,8 +206,6 @@ for agent in AGENTS:
         {selected_css}
     }}
 
-    /* L-ОБРАЗНОЕ НЕОНОВОЕ СВЕЧЕНИЕ */
-
     [class*="st-key-select_{key}"] button::before {{
         content: "";
         position: absolute;
@@ -202,22 +226,20 @@ for agent in AGENTS:
         z-index: 5;
     }}
 
-
-    /* ИНДИКАТОР СОСТОЯНИЯ */
-
-[class*="st-key-select_{key}"] button::after {{
-    content: "";
-    position: absolute;
-    left: 13px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: {status_color};
-    box-shadow: 0 0 7px {status_color},
-                0 0 13px {status_color}88;
-    pointer-events: none;
+    [class*="st-key-select_{key}"] button::after {{
+        content: "";
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: {status_color};
+        box-shadow:
+            0 0 7px {status_color},
+            0 0 13px {status_color}88;
+        pointer-events: none;
     }}
 
     [class*="st-key-select_{key}"] button:hover {{
@@ -360,6 +382,7 @@ header[data-testid="stHeader"] {{
     color: white !important;
     border: 1px solid #3B82F6 !important;
 }}
+
 
 /* ПРИВЕТСТВИЕ */
 
@@ -583,6 +606,7 @@ hr {{
     color: #94A3B8 !important;
 }}
 
+
 /* ФИНАЛЬНЫЙ ФИКС КНОПКИ ОТПРАВКИ */
 
 [data-testid="stChatInputSubmitButton"],
@@ -602,6 +626,7 @@ hr {{
     background: transparent !important;
 }}
 
+
 /* КРУГЛАЯ КНОПКА СВОРАЧИВАНИЯ SIDEBAR */
 
 [data-testid="stSidebarCollapseButton"],
@@ -615,27 +640,20 @@ hr {{
 [data-testid="stSidebarCollapsedControl"] button {{
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     color: #FFFFFF !important;
-
     width: 34px !important;
     height: 34px !important;
     min-width: 34px !important;
     min-height: 34px !important;
-
     padding: 0 !important;
     border: 1px solid #C084FC !important;
     border-radius: 50% !important;
-
     opacity: 1 !important;
     visibility: visible !important;
-
     box-shadow:
         0 0 8px #A855F766,
         0 0 14px #A855F744 !important;
-
     transition: all 0.2s ease !important;
 }}
-
-/* ИКОНКА */
 
 [data-testid="stSidebarCollapseButton"] button svg,
 [data-testid="stSidebarCollapsedControl"] button svg {{
@@ -644,8 +662,6 @@ hr {{
     width: 17px !important;
     height: 17px !important;
 }}
-
-/* НАВЕДЕНИЕ */
 
 [data-testid="stSidebarCollapseButton"] button:hover,
 [data-testid="stSidebarCollapsedControl"] button:hover {{
@@ -656,6 +672,7 @@ hr {{
         0 0 18px #A855F799 !important;
     transform: scale(1.08);
 }}
+
 
 /* ПРИНУДИТЕЛЬНЫЙ ФИОЛЕТОВЫЙ СТИЛЬ ДЛЯ СВЁРНУТОЙ ПАНЕЛИ */
 
@@ -671,15 +688,12 @@ hr {{
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     background-color: #7C3AED !important;
     color: #FFFFFF !important;
-
     border: 1px solid #C084FC !important;
     border-radius: 50% !important;
-
     width: 34px !important;
     height: 34px !important;
     min-width: 34px !important;
     min-height: 34px !important;
-
     box-shadow: 0 0 8px #A855F766, 0 0 16px #A855F744 !important;
 }}
 
@@ -689,53 +703,50 @@ hr {{
     stroke: #FFFFFF !important;
 }}
 
+
 /* КНОПКИ SIDEBAR: СВОРАЧИВАНИЕ И РАЗВОРАЧИВАНИЕ */
 
 [data-testid="stSidebarCollapseButton"] button,
-[data-testid="stSidebarCollapsedControl"] button {
+[data-testid="stSidebarCollapsedControl"] button {{
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     background-color: #7C3AED !important;
-
     width: 34px !important;
     height: 34px !important;
     min-width: 34px !important;
     min-height: 34px !important;
-
     padding: 0 !important;
     border: 1px solid #C084FC !important;
     border-radius: 50% !important;
-
     color: #FFFFFF !important;
     box-shadow: 0 0 10px #A855F766 !important;
     opacity: 1 !important;
     visibility: visible !important;
-}
+}}
 
 [data-testid="stSidebarCollapseButton"] button svg,
-[data-testid="stSidebarCollapsedControl"] button svg {
+[data-testid="stSidebarCollapsedControl"] button svg {{
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
     stroke: #FFFFFF !important;
     width: 17px !important;
     height: 17px !important;
-}
+}}
 
 [data-testid="stSidebarCollapseButton"] button:hover,
-[data-testid="stSidebarCollapsedControl"] button:hover {
+[data-testid="stSidebarCollapsedControl"] button:hover {{
     background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
     border-color: #E9D5FF !important;
     box-shadow: 0 0 14px #A855F7 !important;
     transform: scale(1.06);
-}
+}}
 
-    st.markdown(
-        
-        "<style>" + "".join(rules) + "</style>",
-        unsafe_allow_html=True,
-    )
+</style>
+""", unsafe_allow_html=True)
 
 
+# Обновляем цвета индикаторов после подключения основных стилей.
 render_agent_statuses()
+
 
 # =====================================================
 # ОТОБРАЖЕНИЕ СООБЩЕНИЙ
@@ -796,7 +807,6 @@ def render_message(role, content, department=None):
 
 with st.sidebar:
 
-    # ЛОГОТИП AI TEAM (компактная строка, чтобы парсер Markdown не превращал SVG в код)
     brand_html = (
         '<div class="brand">'
         '<div class="brand-icon">'
@@ -818,6 +828,7 @@ with st.sidebar:
         '<span class="brand-title">AI TEAM</span>'
         '</div>'
     )
+
     st.markdown(brand_html, unsafe_allow_html=True)
 
     st.markdown(
@@ -917,7 +928,9 @@ if submission:
             prompt = "Проанализируй прикреплённые файлы."
 
         attachment_names = [uploaded.name for uploaded in attachments]
+
         user_content = prompt
+
         if attachment_names:
             user_content += "\n\n📎 Вложения: " + ", ".join(attachment_names)
 
