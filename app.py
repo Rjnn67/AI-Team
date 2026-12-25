@@ -689,6 +689,49 @@ hr {{
     stroke: #FFFFFF !important;
 }}
 
+/* КНОПКА ОТКРЫТИЯ СВЁРНУТОЙ ПАНЕЛИ */
+
+[data-testid="stSidebarCollapsedControl"] {{
+    background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
+    border: 1px solid #C084FC !important;
+    border-radius: 50% !important;
+
+    width: 34px !important;
+    height: 34px !important;
+
+    min-width: 34px !important;
+    min-height: 34px !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    box-shadow: 0 0 10px #A855F766 !important;
+}}
+
+[data-testid="stSidebarCollapsedControl"] button {{
+    background: transparent !important;
+    border: none !important;
+    border-radius: 50% !important;
+
+    width: 34px !important;
+    height: 34px !important;
+
+    color: white !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}}
+
+[data-testid="stSidebarCollapsedControl"] svg {{
+    color: white !important;
+    fill: white !important;
+    stroke: white !important;
+}}
+
+[data-testid="stSidebarCollapsedControl"]:hover {{
+    background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
+    box-shadow: 0 0 16px #A855F7 !important;
+}}
+
 </style>
 """, unsafe_allow_html=True)
 
