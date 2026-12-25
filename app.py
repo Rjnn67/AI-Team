@@ -763,7 +763,6 @@ header [data-testid="stSidebarCollapsedControl"] button svg {{
     stroke: #FFFFFF !important;
 }}
 
-</style>
 """, unsafe_allow_html=True)
 
 
