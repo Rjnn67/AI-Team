@@ -759,6 +759,7 @@ def render_agent_statuses():
         """)
 
     st.markdown(
+        
         "<style>" + "".join(rules) + "</style>",
         unsafe_allow_html=True,
     )
