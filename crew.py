@@ -8,28 +8,31 @@ def run_team(llm, task_description, department="both"):
     tasks = []
     task_map = {}
 
-    strict_description = (
-    f"{task_description}\n\n"
-    "Правила ответа:\n"
-    "- Отвечай на русском языке.\n"
-    "- Пиши кратко, понятно и по существу.\n"
-    "- Не растягивай ответ и не добавляй воду.\n"
-    "- Если просят код — предоставь код.\n"
-    "- Если просят объяснение — объясни простыми словами.\n"
-    "- Если просят анализ или план — структурируй ответ.\n"
-    "- Не ограничивай объём искусственно: раскрывай задачу "
-    "настолько, насколько необходимо.\n"
-)
+    task_description = (
+        f"{task_description}\n\n"
+        "Правила ответа:\n"
+        "- Отвечай на русском языке.\n"
+        "- Пиши понятно и по существу.\n"
+        "- Соблюдай формат запроса пользователя.\n"
+        "- Для объяснений используй обычный текст.\n"
+        "- Для планов используй структурированные списки.\n"
+        "- Для программирования предоставляй код и пояснения, "
+        "если они необходимы.\n"
+        "- Не заменяй объяснение кодом или макетом.\n"
+        "- Не добавляй информацию, не относящуюся к задаче.\n"
+    )
 
     if department in ("programmer", "both"):
         programmer = create_programmer(llm)
         agents.append(programmer)
 
         programmer_task = Task(
-            description=strict_description,
-            expected_output="Готовый результат работы программиста.",
+            description=task_description,
+            expected_output=(
+                "Полный ответ программиста, соответствующий запросу: "
+                "объяснение, план, анализ или программный код."
+            ),
             agent=programmer,
-            async_execution=(department == "both"),
         )
 
         tasks.append(programmer_task)
@@ -40,10 +43,12 @@ def run_team(llm, task_description, department="both"):
         agents.append(designer)
 
         designer_task = Task(
-            description=strict_description,
-            expected_output="Готовый результат работы дизайнера.",
+            description=task_description,
+            expected_output=(
+                "Полный ответ дизайнера, соответствующий запросу: "
+                "объяснение, анализ, рекомендации или дизайн-решение."
+            ),
             agent=designer,
-            async_execution=(department == "both"),
         )
 
         tasks.append(designer_task)
@@ -74,14 +79,10 @@ def run_team(llm, task_description, department="both"):
         parts = []
 
         if results.get("programmer"):
-            parts.append(
-                f"### Программист\n{results['programmer']}"
-            )
+            parts.append(f"### Программист\n{results['programmer']}")
 
         if results.get("designer"):
-            parts.append(
-                f"### Дизайнер\n{results['designer']}"
-            )
+            parts.append(f"### Дизайнер\n{results['designer']}")
 
         return "\n\n".join(parts)
 
