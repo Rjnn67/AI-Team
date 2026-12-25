@@ -689,58 +689,10 @@ hr {{
     stroke: #FFFFFF !important;
 }}
 
-/* КНОПКА ОТКРЫТИЯ СВЁРНУТОЙ ПАНЕЛИ */
+/* КНОПКИ SIDEBAR: СВОРАЧИВАНИЕ И РАЗВОРАЧИВАНИЕ */
 
-[data-testid="stSidebarCollapsedControl"] {{
-    background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
-    border: 1px solid #C084FC !important;
-    border-radius: 50% !important;
-
-    width: 34px !important;
-    height: 34px !important;
-
-    min-width: 34px !important;
-    min-height: 34px !important;
-
-    opacity: 1 !important;
-    visibility: visible !important;
-
-    box-shadow: 0 0 10px #A855F766 !important;
-}}
-
-[data-testid="stSidebarCollapsedControl"] button {{
-    background: transparent !important;
-    border: none !important;
-    border-radius: 50% !important;
-
-    width: 34px !important;
-    height: 34px !important;
-
-    color: white !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-}}
-
-[data-testid="stSidebarCollapsedControl"] svg {{
-    color: white !important;
-    fill: white !important;
-    stroke: white !important;
-}}
-
-[data-testid="stSidebarCollapsedControl"]:hover {{
-    background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
-    box-shadow: 0 0 16px #A855F7 !important;
-}}
-
-/* КНОПКА ОТКРЫТИЯ СВЁРНУТОЙ ПАНЕЛИ */
-
-header [data-testid="stSidebarCollapsedControl"] {{
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-}}
-
-header [data-testid="stSidebarCollapsedControl"] button {{
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapsedControl"] button {
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     background-color: #7C3AED !important;
 
@@ -749,44 +701,32 @@ header [data-testid="stSidebarCollapsedControl"] button {{
     min-width: 34px !important;
     min-height: 34px !important;
 
+    padding: 0 !important;
     border: 1px solid #C084FC !important;
     border-radius: 50% !important;
 
     color: #FFFFFF !important;
     box-shadow: 0 0 10px #A855F766 !important;
     opacity: 1 !important;
-}}
+    visibility: visible !important;
+}
 
-header [data-testid="stSidebarCollapsedControl"] button svg {{
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stSidebarCollapsedControl"] button svg {
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
     stroke: #FFFFFF !important;
-}}
+    width: 17px !important;
+    height: 17px !important;
+}
 
-""", unsafe_allow_html=True)
-
-
-def render_agent_statuses():
-    rules = []
-
-    colors = {
-        "ready": "#22C55E",
-        "working": "#F59E0B",
-        "error": "#EF4444",
-    }
-
-    for agent in AGENTS:
-        key = agent["key"]
-        status = st.session_state.agent_status.get(key, "ready")
-        color = colors.get(status, "#EF4444")
-
-        rules.append(f"""
-            [class*="st-key-select_{key}"] button::after {{
-                background: {color} !important;
-                box-shadow: 0 0 7px {color},
-                            0 0 13px {color}88 !important;
-            }}
-        """)
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover {
+    background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
+    border-color: #E9D5FF !important;
+    box-shadow: 0 0 14px #A855F7 !important;
+    transform: scale(1.06);
+}
 
     st.markdown(
         
