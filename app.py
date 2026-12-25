@@ -732,18 +732,32 @@ hr {{
     box-shadow: 0 0 16px #A855F7 !important;
 }}
 
-/* КНОПКА ПОВТОРНОГО ОТКРЫТИЯ SIDEBAR */
+/* КНОПКА ОТКРЫТИЯ СВЁРНУТОЙ ПАНЕЛИ */
 
-header div.st-emotion-cache-jma0kd.e1p1pqux5 {{
+header [data-testid="stSidebarCollapsedControl"] {{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}}
+
+header [data-testid="stSidebarCollapsedControl"] button {{
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     border: 1px solid #C084FC !important;
     border-radius: 50% !important;
+
     width: 34px !important;
     height: 34px !important;
     min-width: 34px !important;
-    box-shadow: 0 0 12px #A855F766 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
+    min-height: 34px !important;
+
+    color: white !important;
+    box-shadow: 0 0 10px #A855F766 !important;
+}}
+
+header [data-testid="stSidebarCollapsedControl"] button svg {{
+    color: white !important;
+    fill: white !important;
+    stroke: white !important;
 }}
 
 </style>
