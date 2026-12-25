@@ -627,91 +627,24 @@ hr {{
 }}
 
 
-/* КРУГЛАЯ КНОПКА СВОРАЧИВАНИЯ SIDEBAR */
+/* =====================================================
+   КНОПКИ СВОРАЧИВАНИЯ И РАЗВОРАЧИВАНИЯ SIDEBAR
+   Поддержка разных версий Streamlit
+   ===================================================== */
 
+/* Контейнеры обеих кнопок */
 [data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarCollapsedControl"] {{
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] {{
     opacity: 1 !important;
     visibility: visible !important;
-    display: flex !important;
 }}
 
+/* Сама кнопка */
 [data-testid="stSidebarCollapseButton"] button,
-[data-testid="stSidebarCollapsedControl"] button {{
-    background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
-    color: #FFFFFF !important;
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    min-height: 34px !important;
-    padding: 0 !important;
-    border: 1px solid #C084FC !important;
-    border-radius: 50% !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    box-shadow:
-        0 0 8px #A855F766,
-        0 0 14px #A855F744 !important;
-    transition: all 0.2s ease !important;
-}}
-
-[data-testid="stSidebarCollapseButton"] button svg,
-[data-testid="stSidebarCollapsedControl"] button svg {{
-    color: #FFFFFF !important;
-    fill: #FFFFFF !important;
-    width: 17px !important;
-    height: 17px !important;
-}}
-
-[data-testid="stSidebarCollapseButton"] button:hover,
-[data-testid="stSidebarCollapsedControl"] button:hover {{
-    background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
-    border-color: #E9D5FF !important;
-    box-shadow:
-        0 0 10px #A855F7,
-        0 0 18px #A855F799 !important;
-    transform: scale(1.08);
-}}
-
-
-/* ПРИНУДИТЕЛЬНЫЙ ФИОЛЕТОВЫЙ СТИЛЬ ДЛЯ СВЁРНУТОЙ ПАНЕЛИ */
-
-[data-testid="stSidebarCollapsedControl"] {{
-    opacity: 1 !important;
-    visibility: visible !important;
-}}
-
 [data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stSidebarCollapsedControl"] button:hover,
-[data-testid="stSidebarCollapsedControl"] button:focus,
-[data-testid="stSidebarCollapsedControl"] button:active {{
-    background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
-    background-color: #7C3AED !important;
-    color: #FFFFFF !important;
-    border: 1px solid #C084FC !important;
-    border-radius: 50% !important;
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    min-height: 34px !important;
-    box-shadow: 0 0 8px #A855F766, 0 0 16px #A855F744 !important;
-}}
-
-[data-testid="stSidebarCollapsedControl"] button svg {{
-    color: #FFFFFF !important;
-    fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-}}
-
-
-/* КНОПКА РАЗВОРАЧИВАНИЯ SIDEBAR */
-
-[data-testid="stSidebarCollapsedControl"] {{
-    opacity: 1 !important;
-    visibility: visible !important;
-}}
-
-[data-testid="stSidebarCollapsedControl"] button {{
+[data-testid="collapsedControl"] button,
+button[data-testid="collapsedControl"] {{
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     background-color: #7C3AED !important;
 
@@ -735,7 +668,11 @@ hr {{
     transition: all 0.2s ease !important;
 }}
 
-[data-testid="stSidebarCollapsedControl"] button svg {{
+/* Иконка */
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="collapsedControl"] svg,
+button[data-testid="collapsedControl"] svg {{
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
     stroke: #FFFFFF !important;
@@ -743,12 +680,18 @@ hr {{
     height: 20px !important;
 }}
 
-[data-testid="stSidebarCollapsedControl"] button:hover {{
+/* Наведение */
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="collapsedControl"] button:hover,
+button[data-testid="collapsedControl"]:hover {{
     background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
     border-color: #E9D5FF !important;
+
     box-shadow:
         0 0 12px #A855F7,
         0 0 24px #A855F799 !important;
+
     transform: scale(1.08);
 }}
 
