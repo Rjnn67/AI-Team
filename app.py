@@ -1,3 +1,4 @@
+
 import importlib
 import re
 import streamlit as st
@@ -629,22 +630,31 @@ hr {{
 
 /* =====================================================
    КНОПКИ СВОРАЧИВАНИЯ И РАЗВОРАЧИВАНИЯ SIDEBAR
-   Поддержка разных версий Streamlit
+   Streamlit 1.68.0
    ===================================================== */
 
-/* Контейнеры обеих кнопок */
+/* Контейнер кнопки сворачивания */
 [data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="collapsedControl"] {{
+[data-testid="stSidebarCollapseButton"] button {{
+
     opacity: 1 !important;
     visibility: visible !important;
 }}
 
-/* Сама кнопка */
+/* Контейнер кнопки разворачивания */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stExpandSidebarButton"] button {{
+
+    opacity: 1 !important;
+    visibility: visible !important;
+}}
+
+/* Стили обеих кнопок */
 [data-testid="stSidebarCollapseButton"] button,
-[data-testid="stSidebarCollapsedControl"] button,
-[data-testid="collapsedControl"] button,
-button[data-testid="collapsedControl"] {{
+[data-testid="stExpandSidebarButton"] button,
+button[data-testid="stSidebarCollapseButton"],
+button[data-testid="stExpandSidebarButton"] {{
+
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
     background-color: #7C3AED !important;
 
@@ -654,10 +664,12 @@ button[data-testid="collapsedControl"] {{
     min-height: 42px !important;
 
     padding: 0 !important;
+
     border: 1px solid #C084FC !important;
     border-radius: 50% !important;
 
     color: #FFFFFF !important;
+
     opacity: 1 !important;
     visibility: visible !important;
 
@@ -668,24 +680,28 @@ button[data-testid="collapsedControl"] {{
     transition: all 0.2s ease !important;
 }}
 
-/* Иконка */
+/* Иконки обеих кнопок */
 [data-testid="stSidebarCollapseButton"] svg,
-[data-testid="stSidebarCollapsedControl"] svg,
-[data-testid="collapsedControl"] svg,
-button[data-testid="collapsedControl"] svg {{
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stExpandSidebarButton"] button svg {{
+
     color: #FFFFFF !important;
     fill: #FFFFFF !important;
     stroke: #FFFFFF !important;
+
     width: 20px !important;
     height: 20px !important;
 }}
 
-/* Наведение */
+/* Наведение на кнопки */
 [data-testid="stSidebarCollapseButton"] button:hover,
-[data-testid="stSidebarCollapsedControl"] button:hover,
-[data-testid="collapsedControl"] button:hover,
-button[data-testid="collapsedControl"]:hover {{
+[data-testid="stExpandSidebarButton"] button:hover,
+button[data-testid="stSidebarCollapseButton"]:hover,
+button[data-testid="stExpandSidebarButton"]:hover {{
+
     background: linear-gradient(135deg, #C084FC, #7C3AED) !important;
+
     border-color: #E9D5FF !important;
 
     box-shadow:
