@@ -657,6 +657,38 @@ hr {{
     transform: scale(1.08);
 }}
 
+/* ПРИНУДИТЕЛЬНЫЙ ФИОЛЕТОВЫЙ СТИЛЬ ДЛЯ СВЁРНУТОЙ ПАНЕЛИ */
+
+[data-testid="stSidebarCollapsedControl"] {{
+    opacity: 1 !important;
+    visibility: visible !important;
+}}
+
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:focus,
+[data-testid="stSidebarCollapsedControl"] button:active {{
+    background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
+    background-color: #7C3AED !important;
+    color: #FFFFFF !important;
+
+    border: 1px solid #C084FC !important;
+    border-radius: 50% !important;
+
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+
+    box-shadow: 0 0 8px #A855F766, 0 0 16px #A855F744 !important;
+}}
+
+[data-testid="stSidebarCollapsedControl"] button svg {{
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}}
+
 </style>
 """, unsafe_allow_html=True)
 
