@@ -799,69 +799,89 @@ for message in st.session_state.messages:
 # ПОЛЕ ВВОДА И ОТПРАВКА
 # =====================================================
 
-if prompt := st.chat_input(current_agent["placeholder"]):
+submission = st.chat_input(
+    current_agent["placeholder"],
+    accept_file="multiple",
+    file_type=["jpg", "jpeg", "png", "webp", "pdf", "txt"],
+    max_upload_size=20,
+    key="team_chat_input",
+)
 
-    st.session_state.agent_status = {
-        "manager": "working",
-        "dev": "ready",
-        "design": "ready",
-    }
+if submission:
+    prompt = submission.text.strip()
+    attachments = submission.files
 
-    render_agent_statuses()
+    if prompt or attachments:
+        if not prompt:
+            prompt = "Проанализируй прикреплённые файлы."
 
-    st.session_state.messages = append_message(
-        st.session_state.messages,
-        role="user",
-        content=prompt,
-        status="ok",
-    )
+        attachment_names = [uploaded.name for uploaded in attachments]
+        user_content = prompt
+        if attachment_names:
+            user_content += "\n\n📎 Вложения: " + ", ".join(attachment_names)
 
-    render_message(
-        role="user",
-        content=prompt,
-    )
+        st.session_state.agent_status = {
+            "manager": "working",
+            "dev": "ready",
+            "design": "ready",
+        }
 
-    with st.spinner("Менеджер обрабатывает задачу..."):
-        try:
-            import manager
+        render_agent_statuses()
 
-            answer, department = manager.ask_manager_with_meta(
-                st.session_state.messages
-            )
+        st.session_state.messages = append_message(
+            st.session_state.messages,
+            role="user",
+            content=user_content,
+            status="ok",
+        )
 
-        except Exception as error:
-            answer = f"Ошибка: {type(error).__name__}: {error}"
-            department = "direct"
+        render_message(
+            role="user",
+            content=user_content,
+        )
 
-    import manager
+        with st.spinner("Менеджер обрабатывает задачу..."):
+            try:
+                import manager
 
-    status = "error" if manager.is_error_message(answer) else "ok"
+                answer, department = manager.ask_manager_with_meta(
+                    st.session_state.messages,
+                    attachments=attachments,
+                )
 
-    if status == "error":
-        st.session_state.agent_status["manager"] = "error"
-    else:
-        st.session_state.agent_status["manager"] = "ready"
+            except Exception as error:
+                answer = f"Ошибка: {type(error).__name__}: {error}"
+                department = "direct"
 
-        if department in ("programmer", "both"):
-            st.session_state.agent_status["dev"] = "ready"
+        import manager
 
-        if department in ("designer", "both"):
-            st.session_state.agent_status["design"] = "ready"
+        status = "error" if manager.is_error_message(answer) else "ok"
 
-    render_agent_statuses()
+        if status == "error":
+            st.session_state.agent_status["manager"] = "error"
+        else:
+            st.session_state.agent_status["manager"] = "ready"
 
-    render_message(
-        role="assistant",
-        content=answer,
-        department=department,
-    )
+            if department in ("programmer", "both"):
+                st.session_state.agent_status["dev"] = "ready"
 
-    st.session_state.messages = append_message(
-        st.session_state.messages,
-        role="assistant",
-        content=answer,
-        department=department,
-        status=status,
-    )
+            if department in ("designer", "both"):
+                st.session_state.agent_status["design"] = "ready"
 
-    st.rerun()
+        render_agent_statuses()
+
+        render_message(
+            role="assistant",
+            content=answer,
+            department=department,
+        )
+
+        st.session_state.messages = append_message(
+            st.session_state.messages,
+            role="assistant",
+            content=answer,
+            department=department,
+            status=status,
+        )
+
+        st.rerun()
