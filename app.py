@@ -742,22 +742,25 @@ header [data-testid="stSidebarCollapsedControl"] {{
 
 header [data-testid="stSidebarCollapsedControl"] button {{
     background: linear-gradient(135deg, #A855F7, #6D28D9) !important;
-    border: 1px solid #C084FC !important;
-    border-radius: 50% !important;
+    background-color: #7C3AED !important;
 
     width: 34px !important;
     height: 34px !important;
     min-width: 34px !important;
     min-height: 34px !important;
 
-    color: white !important;
+    border: 1px solid #C084FC !important;
+    border-radius: 50% !important;
+
+    color: #FFFFFF !important;
     box-shadow: 0 0 10px #A855F766 !important;
+    opacity: 1 !important;
 }}
 
 header [data-testid="stSidebarCollapsedControl"] button svg {{
-    color: white !important;
-    fill: white !important;
-    stroke: white !important;
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
 }}
 
 </style>
