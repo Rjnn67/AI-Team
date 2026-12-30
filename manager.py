@@ -108,15 +108,7 @@ ATTACHMENT_ANALYSIS_PROMPT = """
 
 def get_secret(name: str) -> str | None:
     value = os.getenv(name)
-
-    if value:
-        return value
-
-    try:
-        value = st.secrets.get(name)
-        return str(value) if value else None
-    except Exception:
-        return None
+    return str(value) if value else None 
 
 
 MODEL = str(
@@ -209,7 +201,7 @@ def ask_gemini(
     api_key = get_secret("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError(
-            "Не найден GEMINI_API_KEY. Добавь его в Streamlit Secrets."
+            "Не найден GEMINI_API_KEY.Добавь его в файл .env."
         )
 
     history = _trim_messages(messages)
